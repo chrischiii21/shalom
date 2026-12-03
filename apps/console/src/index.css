@@ -32,6 +32,7 @@
   --sf-accent-hover: color-mix(in srgb, var(--church) 85%, #000000);
   --sf-accent-soft: color-mix(in srgb, var(--church) 12%, transparent);
   --sf-accent-ink: color-mix(in srgb, var(--church) 78%, #000000);
+  --sf-accent-fg: var(--church-ink, #ffffff);
   --sf-accent-glow: color-mix(in srgb, var(--church) 40%, transparent);
 
   --sf-live: #e11d48;
