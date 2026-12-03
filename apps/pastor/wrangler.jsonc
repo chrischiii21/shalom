@@ -1,0 +1,9 @@
+// Cloudflare Workers static site. Deploy command: npx wrangler deploy --config apps/pastor/wrangler.jsonc
+{
+  "name": "shalom-pastor",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

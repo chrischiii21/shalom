@@ -4,9 +4,21 @@
 | --- | --- | --- |
 | API (`server`) | Render (Docker, `render.yaml`) | Every push to `main` |
 | Database | MongoDB Atlas | — |
-| Musician app | Cloudflare Pages | Every push to `main`; open phones pick it up on the next reload (PWA auto-update) |
-| Pastor portal | Cloudflare Pages | Every push to `main` |
+| Musician app | Cloudflare Workers | Every push to `main`; open phones pick it up on the next reload (PWA auto-update) |
+| Pastor portal | Cloudflare Workers | Every push to `main` |
 | Console | GitHub Actions → API `/updates` | Push a `console-v*` tag; installed consoles download it and install when closed |
+
+## Setup checklist
+
+- [x] 1. MongoDB Atlas
+- [x] 2. API on Render (`https://shalom-api.onrender.com/api/health` returns `{"ok":true,...}`)
+- [ ] 3. Web apps on Cloudflare Workers
+- [ ] 4. Point Render at the web apps
+- [ ] 5. GitHub secrets for console releases
+- [ ] 6. First console release and install
+- [ ] 7. Clean up the old `setflow-api` service on Render
+
+The URLs below assume the default names (`shalom-api`, `shalom-musician`, `shalom-pastor`). If Render or Cloudflare gave you a different URL (e.g. with a suffix), use yours everywhere instead.
 
 ## One-time setup
 
@@ -14,77 +26,108 @@ Do these in order: the web apps need the API URL, and the API needs the web app 
 
 ### 1. MongoDB Atlas
 
-1. Create a free M0 cluster at cloud.mongodb.com.
-2. Database Access: add a user with a strong password.
-3. Network Access: allow `0.0.0.0/0` (Render has no fixed outbound IP on the starter plan).
-4. Connect → Drivers: copy the connection string and add the database name, e.g. `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/shalom`.
+1. cloud.mongodb.com → create a free **M0** cluster (AWS, Singapore).
+2. **Database & Network Access** → add a database user, password via **Autogenerate Secure Password** (no symbols, so it needs no URL-encoding).
+3. **IP Access List** → **Add IP Address** → **Allow Access from Anywhere** (`0.0.0.0/0`). Render has no fixed outbound IP.
+4. **Clusters** → **Connect** → **Drivers** → copy the string. Replace `<db_password>` (brackets included) with the password and add the database name after the last `/`:
+   ```
+   mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/shalom
+   ```
+
+`bad auth : Authentication failed.` in the Render log means the user or password in this string is wrong: reset the password in Atlas and paste the string again.
 
 ### 2. API on Render
 
-1. Render dashboard → New → Blueprint → pick the `shalom` GitHub repo. Render reads `render.yaml`.
-2. Fill in the variables it asks for:
-   - `MONGODB_URI`: the Atlas string from step 1.
-   - `UPDATE_UPLOAD_TOKEN`: a long random string, e.g. `openssl rand -hex 32`. Keep it; GitHub needs the same value.
-   - `CORS_ORIGINS`, `APP_URL`, `PASTOR_APP_URL`: put `*` and placeholders for now, fix them after step 3.
-3. Deploy. Check `https://<your-api>.onrender.com/api/health` returns `{"ok":true,...}`.
+1. Make the upload token in Git Bash and keep it somewhere safe (GitHub needs the same value):
+   ```
+   openssl rand -hex 32
+   ```
+2. dashboard.render.com → sign in with GitHub → **New +** → **Blueprint** → pick the repo. Render reads `render.yaml` and creates `shalom-api`.
+3. Fill in the variables it asks for:
+   - `MONGODB_URI`: the string from step 1
+   - `UPDATE_UPLOAD_TOKEN`: the token from 2.1
+   - `CORS_ORIGINS`: `*` for now
+   - `APP_URL`: `https://shalom-musician.<subdomain>.workers.dev`
+   - `PASTOR_APP_URL`: `https://shalom-pastor.<subdomain>.workers.dev`
+4. **Apply**, wait for **Live**, then open `https://shalom-api.onrender.com/api/health`. It should return `{"ok":true,"service":"shalom-api"}`.
 
 The starter plan (about $7/month plus $0.25/GB for the disk) is needed for the persistent disk at `/data`, which keeps sermon uploads and console updates across deploys.
 
-### 3. Web apps on Cloudflare Pages
+### 3. Web apps on Cloudflare Workers
 
-Create two Pages projects (Workers & Pages → Create → Pages → Connect to Git → `shalom`), one per app:
+Each app is a static Worker configured by its `wrangler.jsonc` (`apps/musician`, `apps/pastor`), which also serves `index.html` for unknown paths so links like `/join/abc` work. Do this twice, once per app.
 
-| Setting | Musician | Pastor |
-| --- | --- | --- |
-| Build command | `pnpm --filter @shalom/musician build` | `pnpm --filter @shalom/pastor build` |
-| Build output directory | `apps/musician/dist` | `apps/pastor/dist` |
-| Root directory | *(empty)* | *(empty)* |
+1. dash.cloudflare.com → **Workers & Pages** → **Create** → **Import a repository** → connect GitHub, pick the repo.
+2. Fill in:
 
-Environment variables (both projects):
+   | Field | Musician | Pastor |
+   | --- | --- | --- |
+   | Project name | `shalom-musician` | `shalom-pastor` |
+   | Build command | `pnpm --filter @shalom/musician build` | `pnpm --filter @shalom/pastor build` |
+   | Deploy command | `npx wrangler deploy --config apps/musician/wrangler.jsonc` | `npx wrangler deploy --config apps/pastor/wrangler.jsonc` |
+   | Root directory | `/` | `/` |
 
-```
-NODE_VERSION=22
-PNPM_VERSION=10.28.0
-ELECTRON_SKIP_BINARY_DOWNLOAD=1
-MONGOMS_DISABLE_POSTINSTALL=1
-VITE_API_URL=https://<your-api>.onrender.com
-VITE_MUSICIAN_URL=https://<musician>.pages.dev
-VITE_PASTOR_URL=https://<pastor>.pages.dev
-```
+   The project name must match `name` in that app's `wrangler.jsonc`.
+3. **Settings** → **Build** → **Variables and secrets** (build variables, not the runtime ones), same for both:
+   ```
+   NODE_VERSION=22
+   PNPM_VERSION=10.28.0
+   ELECTRON_SKIP_BINARY_DOWNLOAD=1
+   MONGOMS_DISABLE_POSTINSTALL=1
+   VITE_API_URL=https://shalom-api.onrender.com
+   VITE_MUSICIAN_URL=https://shalom-musician.<subdomain>.workers.dev
+   VITE_PASTOR_URL=https://shalom-pastor.<subdomain>.workers.dev
+   ```
+   `<subdomain>` is your account's workers.dev subdomain (shown on the Worker's overview page).
+4. **Deployments** → **Retry build** (or push to `main`).
 
-Pages serves `index.html` for unknown paths, so links like `/join/abc` work without extra config.
+### 4. Point Render at the web apps
 
-Then go back to Render and set:
+1. Render → **shalom-api** → **Environment** → **Edit**:
+   ```
+   CORS_ORIGINS=https://shalom-musician.<subdomain>.workers.dev,https://shalom-pastor.<subdomain>.workers.dev
+   APP_URL=https://shalom-musician.<subdomain>.workers.dev
+   PASTOR_APP_URL=https://shalom-pastor.<subdomain>.workers.dev
+   ```
+   No trailing `/`, no spaces.
+2. **Save, rebuild, and deploy**.
+3. Open `https://shalom-musician.<subdomain>.workers.dev`, sign up and create your church. A network error on login usually means a typo in `CORS_ORIGINS`.
 
-```
-CORS_ORIGINS=https://<musician>.pages.dev,https://<pastor>.pages.dev
-APP_URL=https://<musician>.pages.dev
-PASTOR_APP_URL=https://<pastor>.pages.dev
-```
+Custom domains (e.g. `app.yourchurch.org`) can be added in each Worker and in Render; update the variables above and in step 3 to match.
 
-Custom domains (e.g. `app.yourchurch.org`) can be added in each Pages project and in Render; update the variables above to match.
+### 5. GitHub secrets for console releases
 
-### 4. Console releases
+GitHub repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, twice:
 
-GitHub repo → Settings → Secrets and variables → Actions → add:
+- `SHALOM_API_URL`: `https://shalom-api.onrender.com`
+- `UPDATE_UPLOAD_TOKEN`: the same token as on Render
 
-- `SHALOM_API_URL`: `https://<your-api>.onrender.com`
-- `UPDATE_UPLOAD_TOKEN`: the same value as on Render
+### 6. First console release and install
+
+1. Tag and push:
+   ```
+   git tag console-v0.1.0
+   git push origin console-v0.1.0
+   ```
+2. GitHub → **Actions** → wait for **Console release** to go green (about 10 minutes).
+3. On the church laptop, download `https://shalom-api.onrender.com/updates/Shalom-Console-Setup-0.1.0.exe` (or from the GitHub release) and run it. SmartScreen warns because the installer isn't code-signed: **More info** → **Run anyway**.
+4. On the console login screen, set the server to `https://shalom-api.onrender.com` and log in.
+
+### 7. Clean up
+
+Render → **setflow-api** (the service from before the rebrand) → **Settings** → **Delete Web Service**. Its disk is deleted with it. Optionally rename the blueprint to `shalom` under its **Settings**.
 
 ## Releasing
 
-**API and web apps:** push to `main`. Render and Pages rebuild on their own.
+**API and web apps:** push to `main`. Render and Cloudflare rebuild on their own.
 
-**Console:**
+**Console:** bump the tag:
 
 ```
 git tag console-v0.2.0
 git push origin console-v0.2.0
 ```
 
-The workflow builds `Shalom-Console-Setup-0.2.0.exe`, uploads it to the API, and attaches it to a GitHub release.
+The workflow builds `Shalom-Console-Setup-0.2.0.exe`, uploads it to the API, and attaches it to a GitHub release. Installed consoles check for updates at startup, after login and every 6 hours, download in the background and install when the app is closed, so a running service is never interrupted. No new setup.exe needed.
 
-- **First install** on a church laptop: download `https://<your-api>.onrender.com/updates/Shalom-Console-Setup-<version>.exe` (or from the GitHub release) and run it. Log in with the same API URL.
-- **After that:** the console checks for updates at startup, after login and every 6 hours. It downloads in the background and installs when the app is closed, so a running service is never interrupted. No new setup.exe needed.
-
-The installer is not code-signed, so Windows SmartScreen shows "Windows protected your PC" on the first install: click More info → Run anyway. Updates don't show this.
+Tags must go up (`0.2.0` → `0.2.1`); the updater ignores a version that isn't newer than the installed one.
