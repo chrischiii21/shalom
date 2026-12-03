@@ -1,0 +1,29 @@
+# Render blueprint for the Setflow API. Render redeploys on every push to main.
+services:
+  - type: web
+    name: setflow-api
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    # A persistent disk needs a paid instance; the free one also sleeps when idle.
+    plan: starter
+    region: singapore
+    autoDeploy: true
+    healthCheckPath: /api/health
+    disk:
+      name: setflow-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: UPDATE_UPLOAD_TOKEN
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: PASTOR_APP_URL
+        sync: false

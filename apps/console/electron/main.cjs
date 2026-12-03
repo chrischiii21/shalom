@@ -185,6 +185,21 @@ function serveCachedFile(filePath, request) {
   });
 }
 
+/**
+ * Auto-update from the Setflow server this console logs into (<apiUrl>/updates, uploaded by CI).
+ * Downloads quietly and installs when the app is closed, so a running service is never interrupted.
+ * Offline or no update: it fails silently and tries again later.
+ */
+function checkForUpdates() {
+  if (!app.isPackaged) return;
+  const { apiUrl } = readStore();
+  if (!apiUrl || /localhost|127\.0\.0\.1/.test(apiUrl)) return;
+  const { autoUpdater } = require('electron-updater');
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.setFeedURL({ provider: 'generic', url: `${apiUrl.replace(/\/$/, '')}/updates` });
+  autoUpdater.checkForUpdates().catch(() => {});
+}
+
 // Windows
 
 let operatorWindow = null;
@@ -250,6 +265,7 @@ app.whenReady().then(() => {
       writeStore(updatedStore);
       const activeChurchId = updatedStore.churchId || memberships[0]?.church?.id;
       if (activeChurchId) await syncSongs(activeChurchId).catch(() => {});
+      checkForUpdates();
     }
     return res.ok ? { ok: true } : res;
   });
@@ -343,6 +359,9 @@ app.whenReady().then(() => {
     operatorWindow = null;
     outputWindow?.close();
   });
+
+  checkForUpdates();
+  setInterval(checkForUpdates, 6 * 60 * 60 * 1000);
 });
 
 app.on('window-all-closed', () => app.quit());

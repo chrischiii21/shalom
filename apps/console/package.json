@@ -8,7 +8,7 @@
     "dev": "vite build && electron .",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "dist": "vite build && electron-builder --win"
+    "dist": "vite build && electron-builder --win --publish never"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.3.0",
@@ -50,10 +50,20 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Setflow-Console-Setup-${version}.${ext}"
     },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://setflow-updates.invalid/updates"
+      }
+    ],
     "directories": {
       "output": "release"
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

@@ -10,6 +10,10 @@ const ConfigSchema = z.object({
   PASTOR_APP_URL: z.string().url().default('http://localhost:5174'),
   /** Where uploaded sermon files and converted slides are kept (served at /uploads). */
   UPLOAD_DIR: z.string().default('uploads'),
+  /** Console installers and latest.yml for the auto-updater (served at /updates). */
+  UPDATES_DIR: z.string().default('updates'),
+  /** Secret CI uses to upload console releases. Unset: uploads are off. */
+  UPDATE_UPLOAD_TOKEN: z.string().min(32, 'UPDATE_UPLOAD_TOKEN must be at least 32 characters').optional(),
   /** Public-domain Bible JSON files (see data/bible/README.md). */
   BIBLE_DIR: z.string().default('../data/bible'),
   /** LibreOffice (PPTX to PDF) and Poppler's pdftoppm (PDF to PNG), for slide uploads. */

@@ -11,6 +11,7 @@ import { servicesRouter } from './routes/services';
 import { sermonRouter } from './routes/sermons';
 import { bibleRouter } from './routes/bible';
 import { songsRouter } from './routes/songs';
+import { updatesRouter } from './routes/updates';
 
 export function createApp(config: Config): Express {
   const app = express();
@@ -29,6 +30,14 @@ export function createApp(config: Config): Express {
   app.use('/api/bible', bibleRouter(config));
   // Sermon files and converted slides. Folder names are random, so links can't be guessed.
   app.use('/uploads', helmet.crossOriginResourcePolicy({ policy: 'cross-origin' }), express.static(config.UPLOAD_DIR, { maxAge: '30d', immutable: true }));
+  // Console auto-updates: latest.yml must never be cached, installers are versioned.
+  app.use('/api/updates', updatesRouter(config));
+  app.use(
+    '/updates',
+    express.static(config.UPDATES_DIR, {
+      setHeaders: (res, file) => res.setHeader('Cache-Control', file.endsWith('.yml') ? 'no-cache' : 'public, max-age=31536000, immutable'),
+    }),
+  );
 
   // Everything about one church: the caller must be a member.
   const church = '/api/churches/:churchId';
