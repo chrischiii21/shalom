@@ -1,15 +1,13 @@
-import { execSync } from 'node:child_process';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+// @ts-expect-error plain JS helper shared by the web apps
+import { buildInfo } from '../../scripts/build-info.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Shown in the app so you can tell which build is live: version · commit · build date.
-const commit = (process.env.WORKERS_CI_COMMIT_SHA || execSync('git rev-parse HEAD', { encoding: 'utf8' })).trim().slice(0, 7);
-const appVersion = `${process.env.npm_package_version ?? '0.0.0'} · ${commit} · ${new Date().toISOString().slice(0, 10)}`;
-
 export default defineConfig({
-  define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion) },
+  // Version line and "What's new" notes (only commits touching these folders).
+  define: buildInfo(['apps/musician', 'packages/web', 'packages/shared']),
   plugins: [
     react(),
     tailwindcss(),

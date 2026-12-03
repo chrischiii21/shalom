@@ -15,6 +15,10 @@ contextBridge.exposeInMainWorld('shalom', {
   },
   output: { open: () => ipcRenderer.invoke('output:open'), close: () => ipcRenderer.invoke('output:close') },
   onOutputClosed: (fn) => ipcRenderer.on('output:closed', () => fn()),
+  update: {
+    onReady: (fn) => ipcRenderer.on('update:ready', (_e, version) => fn(version)),
+    install: () => ipcRenderer.invoke('update:install'),
+  },
   live: {
     set: (state) => ipcRenderer.send('live:set', state),
     get: () => ipcRenderer.invoke('live:get'),

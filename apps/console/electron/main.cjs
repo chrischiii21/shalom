@@ -197,12 +197,19 @@ function serveCachedFile(filePath, request) {
  * Downloads quietly and installs when the app is closed, so a running service is never interrupted.
  * Offline or no update: it fails silently and tries again later.
  */
+let updateReady = null; // version downloaded and waiting to install
 function checkForUpdates() {
   if (!app.isPackaged) return;
   const { apiUrl } = readStore();
   if (!apiUrl || /localhost|127\.0\.0\.1/.test(apiUrl)) return;
   const { autoUpdater } = require('electron-updater');
   autoUpdater.autoInstallOnAppQuit = true;
+  if (!autoUpdater.listenerCount('update-downloaded')) {
+    autoUpdater.on('update-downloaded', (info) => {
+      updateReady = info.version;
+      operatorWindow?.webContents.send('update:ready', updateReady);
+    });
+  }
   autoUpdater.setFeedURL({ provider: 'generic', url: `${apiUrl.replace(/\/$/, '')}/updates` });
   autoUpdater.checkForUpdates().catch(() => {});
 }
@@ -246,7 +253,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('store:get', () => {
     const { token, ...rest } = readStore();
-    return { ...rest, loggedIn: Boolean(token), version: app.getVersion() };
+    return { ...rest, loggedIn: Boolean(token), version: app.getVersion(), updateReady, releaseNotes: require('../package.json').shalomReleaseNotes ?? [] };
   });
   ipcMain.handle('store:patch', (_e, patch) => {
     const store = { ...readStore(), ...patch };
@@ -254,6 +261,7 @@ app.whenReady().then(() => {
     return true;
   });
   ipcMain.handle('api', (_e, pathname, init) => api(pathname, init));
+  ipcMain.handle('update:install', () => require('electron-updater').autoUpdater.quitAndInstall(false, true));
   ipcMain.handle('login', async (_e, { apiUrl, email, password }) => {
     writeStore({ ...readStore(), apiUrl });
     const res = await api('/auth/login', { body: { email, password } });

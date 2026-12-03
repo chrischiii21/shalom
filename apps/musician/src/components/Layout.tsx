@@ -1,4 +1,4 @@
-import { ChurchBadge, Select, selectChurch, ThemeToggle, useAuth } from '@shalom/web';
+import { ChurchBadge, Select, selectChurch, ThemeToggle, useAuth, WhatsNew } from '@shalom/web';
 import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router';
 
@@ -165,6 +165,7 @@ export function Layout() {
         </header>
 
         <main className="relative w-full max-w-[92rem] flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-12">
+          <WhatsNew />
           <Outlet />
           <p className="mt-12 text-center font-mono text-[11px] text-faint">Shalom {import.meta.env.VITE_APP_VERSION}</p>
         </main>

@@ -1,4 +1,4 @@
-import { api, ArrowIcon, ChurchBadge, ChurchSpinner, ErrorText, formatDate, JoinPage, LoginPage, RegisterPage, SermonEditor, ThemeToggle, useAuth, useChurchPath, useLoad, VerseOfTheDay, type Service } from '@shalom/web';
+import { api, ArrowIcon, ChurchBadge, ChurchSpinner, ErrorText, formatDate, JoinPage, LoginPage, RegisterPage, SermonEditor, ThemeToggle, useAuth, useChurchPath, useLoad, VerseOfTheDay, WhatsNew, type Service } from '@shalom/web';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router';
 
@@ -31,6 +31,7 @@ export function App() {
         </header>
       </div>
       <main className="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <WhatsNew />
         {!can('pastor') ? (
           <div className="card space-y-3 text-muted">
             <p className="font-semibold text-ink">This portal is for pastors.</p>

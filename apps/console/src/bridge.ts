@@ -27,6 +27,12 @@ export interface StoreState {
   loggedIn: boolean;
   /** Installed console version, e.g. 0.1.7. */
   version: string;
+  /** A downloaded update waiting to install, if any. */
+  updateReady: string | null;
+  /** What changed in this version (commit subjects, baked in by CI). */
+  releaseNotes: string[];
+  /** The last version whose release notes were dismissed on this console. */
+  seenVersion?: string;
   user?: { id: string; name: string; email: string } | null;
   memberships?: { church: { id: string; name: string; logoSquareUrl?: string | null; brandColor?: string | null }; roles: string[] }[];
   churchId?: string;
@@ -104,6 +110,7 @@ interface Bridge {
   };
   output: { open(): Promise<void>; close(): Promise<void> };
   onOutputClosed(fn: () => void): void;
+  update: { onReady(fn: (version: string) => void): void; install(): Promise<void> };
   live: { set(state: LiveState): void; get(): Promise<LiveState>; onUpdate(fn: (state: LiveState) => void): void };
 }
 

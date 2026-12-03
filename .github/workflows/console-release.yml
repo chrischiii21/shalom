@@ -35,6 +35,8 @@ jobs:
       MONGOMS_DISABLE_POSTINSTALL: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history and tags, for the release notes
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -55,6 +57,11 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           # shalomApiUrl: the server a fresh install connects to without anyone typing it.
           node -e "const f='apps/console/package.json';const p=require('./'+f);p.version=process.argv[1];p.shalomApiUrl=process.argv[2].replace(/\/$/,'');require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')" "$VERSION" "$API_URL"
+          # Release notes: commit subjects since the last console release, shown in the console after it updates.
+          PREV=$(git describe --tags --match 'console-v*' --abbrev=0 HEAD 2>/dev/null || true)
+          git log --no-merges --pretty='%s' ${PREV:+$PREV..HEAD} -n 20 -- apps/console packages/shared data/bible > release-notes.txt
+          cat release-notes.txt
+          node -e "const f='apps/console/package.json';const p=require('./'+f);p.shalomReleaseNotes=require('fs').readFileSync('release-notes.txt','utf8').split('\n').filter(Boolean);require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')"
           echo "Releasing console $VERSION"
 
       - run: pnpm --filter @shalom/console dist

@@ -13,5 +13,6 @@ export * from './components/VerseOfTheDay';
 export * from './components/PageHeader';
 export * from './components/Select';
 export * from './components/Toast';
+export * from './components/WhatsNew';
 export * from './components/DeckEditor';
 export * from './SermonEditor';

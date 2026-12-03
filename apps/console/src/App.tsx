@@ -42,6 +42,7 @@ export function App() {
       setStore(s);
     });
   useEffect(() => void reload(), []);
+  useEffect(() => bridge.update.onReady((v) => setStore((s) => (s ? { ...s, updateReady: v } : s))), []);
 
   useEffect(() => {
     if (!store?.loggedIn) {
@@ -484,6 +485,11 @@ function ServicePicker({
         <div className="ml-auto flex items-center gap-2">
           <span className="hidden text-xs font-medium text-muted sm:inline">{store.user?.name}</span>
           <span className="font-mono text-[11px] text-faint" title="Console version">v{store.version}</span>
+          {store.updateReady && (
+            <button type="button" onClick={() => bridge.update.install()} className="btn h-8 px-3 text-xs" title="Installs now. It also installs on its own when you close the console.">
+              Update ready (v{store.updateReady}) · Restart
+            </button>
+          )}
           <button type="button" onClick={onOpenSettings} className="btn h-8 px-3 text-xs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-3.5" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
@@ -501,6 +507,23 @@ function ServicePicker({
 
       <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-5xl space-y-7 px-6 py-8">
+          {store.seenVersion !== store.version && store.releaseNotes.length > 0 && (
+            <section role="status" className="rounded-2xl border border-accent/25 bg-accent-soft px-5 py-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold text-ink">Updated to v{store.version}. What's new:</p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                    {store.releaseNotes.map((note, i) => (
+                      <li key={i}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+                <button type="button" onClick={() => bridge.store.patch({ seenVersion: store.version }).then(onChange)} className="btn h-8 shrink-0 px-3 text-xs">
+                  Got it
+                </button>
+              </div>
+            </section>
+          )}
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-mono text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">Service launcher</p>
