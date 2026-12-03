@@ -528,7 +528,7 @@ export function AdminPage() {
                 const portalHint = pastorOnly
                   ? 'Links to Pastor Portal'
                   : operatorOnly
-                    ? 'Booth operator setup'
+                    ? 'Opens the Projector Console'
                     : 'Links to Worship App';
                 return (
                   <li key={invite.id} className="glass-strong space-y-2.5 rounded-2xl p-3.5 text-sm">
@@ -543,6 +543,11 @@ export function AdminPage() {
                         <span className="mt-0.5 block text-xs text-muted">
                           {invite.uses} {invite.uses === 1 ? 'use' : 'uses'} · expires {formatDate(invite.expiresAt)}
                         </span>
+                        {operatorOnly && (
+                          <span className="mt-1 block text-xs text-muted">
+                            Or type this code in the console: <span className="font-mono font-semibold text-ink select-all">{invite.url.split('/').pop()}</span>
+                          </span>
+                        )}
                       </span>
                       <button type="button" className="btn-ghost min-h-8 px-3 py-1 text-xs" onClick={() => copyInvite(invite)}>
                         {copiedId === invite.id ? 'Copied ✓' : 'Copy link'}

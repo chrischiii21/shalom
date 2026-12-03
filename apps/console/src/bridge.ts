@@ -29,6 +29,8 @@ export interface StoreState {
   version: string;
   /** A downloaded update waiting to install, if any. */
   updateReady: string | null;
+  /** Invite code from a shalom://join/<code> link, until it is used or dismissed. */
+  pendingInvite: string | null;
   /** What changed in this version (commit subjects, baked in by CI). */
   releaseNotes: string[];
   /** The last version whose release notes were dismissed on this console. */
@@ -100,6 +102,8 @@ interface Bridge {
   store: { get(): Promise<StoreState>; patch(patch: Partial<StoreState>): Promise<void> };
   api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<ApiResult<T>>;
   login(input: { apiUrl: string; email: string; password: string }): Promise<ApiResult<never>>;
+  register(input: { name: string; email: string; password: string }): Promise<ApiResult<never>>;
+  invite: { onOpen(fn: (code: string) => void): void; set(code: string): Promise<void>; accept(): Promise<ApiResult<never>>; dismiss(): Promise<void> };
   logout(): Promise<void>;
   sync(churchId: string, serviceId: string): Promise<ApiResult<ServiceBundle>>;
   syncSongs?(churchId: string): Promise<ApiResult<{ songs: Song[]; syncedAt: string }>>;

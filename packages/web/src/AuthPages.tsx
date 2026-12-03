@@ -1,5 +1,5 @@
 import { ROLE_LABELS, type Role } from '@shalom/shared';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, assetUrl, type MembershipSummary, type User } from './api';
 import avatarMusician from './assets/avatar-musician.jpg';
@@ -375,7 +375,12 @@ export function JoinPage() {
   const { app, user, refresh, signIn } = useAuth();
   const navigate = useNavigate();
   const invite = useLoad(() => api<InvitePreview>(`/invites/${code}`), [code]);
-  const [operatorJoinedEmail, setOperatorJoinedEmail] = useState<string | null>(null);
+  const consoleLink = `shalom://join/${code}`;
+  const isOperatorInvite = Boolean(invite.data?.usable && invite.data.roles.every((r) => r === 'operator'));
+  // Projector operators join inside the console app, not on the web: hand the invite straight to it.
+  useEffect(() => {
+    if (isOperatorInvite) window.location.href = consoleLink;
+  }, [isOperatorInvite, consoleLink]);
   const [acceptError, setAcceptError] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [joinBusy, setJoinBusy] = useState(false);
@@ -396,7 +401,32 @@ export function JoinPage() {
   }
   const { church, roles, usable } = invite.data;
   applyChurchTheme(church.brandColor);
-  const isOperatorOnly = roles.every((r) => r === 'operator');
+  if (isOperatorInvite) {
+    return (
+      <AuthShell
+        title={`Join ${church.name}`}
+        subtitle="Role: Projector operator"
+        logo={church.logoSquareUrl}
+        churchName={church.name}
+        heroPrefix="Welcome to"
+        heroHighlight={church.name}
+        heroBody="Your invite opens in the Shalom Projector Console on the booth laptop."
+      >
+        <div className="space-y-3">
+          <a href={consoleLink} className="btn flex h-11 w-full items-center justify-center rounded-xl text-sm font-semibold">
+            Open Shalom Console
+          </a>
+          <p className="text-center text-xs text-muted">
+            Don't have the console yet?{' '}
+            <a href={assetUrl('/api/updates/download')} className="font-semibold text-accent-ink hover:underline">
+              Download it for Windows
+            </a>
+            , install it, then click Open Shalom Console again.
+          </p>
+        </div>
+      </AuthShell>
+    );
+  }
   const isPastorOnly = roles.includes('pastor') && !roles.some((r) => r === 'admin' || r === 'leader' || r === 'musician');
   const pastorUrl =
     import.meta.env.VITE_PASTOR_URL ||
@@ -404,11 +434,7 @@ export function JoinPage() {
       ? `${window.location.protocol}//${window.location.hostname}:5174`
       : '');
 
-  const finishJoin = (joinedEmail: string) => {
-    if (isOperatorOnly) {
-      setOperatorJoinedEmail(joinedEmail);
-      return;
-    }
+  const finishJoin = () => {
     if (app === 'musician' && isPastorOnly && pastorUrl) {
       window.location.href = pastorUrl;
       return;
@@ -426,7 +452,7 @@ export function JoinPage() {
         body: { name: form.get('name'), email: form.get('email'), password: form.get('password'), inviteCode: code },
       });
       signIn(res);
-      finishJoin(res.user.email);
+      finishJoin();
     } catch (err) {
       setJoinError((err as Error).message);
     } finally {
@@ -443,27 +469,12 @@ export function JoinPage() {
       heroPrefix="Welcome to"
       heroHighlight={church.name}
       heroBody={
-        isOperatorOnly
-          ? 'Create your booth account, then sign in inside the Shalom Projector Console desktop app on Sunday.'
-          : isPastorOnly
+        isPastorOnly
             ? 'Accept your invite to open the Pastor Portal and build Sunday sermon slide decks.'
             : 'Accept your invite to view upcoming Sunday lineups, song keys, and sanctuary schedules.'
       }
     >
-      {operatorJoinedEmail ? (
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-ready/25 bg-ready-soft p-4 text-sm">
-            <p className="font-semibold text-ready">Account ready for {church.name}</p>
-            <p className="mt-1 text-xs leading-relaxed text-ink">
-              Open the <strong>Shalom Projector Console</strong> desktop app on the booth laptop and sign in with{' '}
-              <span className="font-mono font-semibold">{operatorJoinedEmail}</span>.
-            </p>
-          </div>
-          <button type="button" className="btn-ghost h-10 w-full text-xs" onClick={() => navigate('/', { replace: true })}>
-            Continue to web overview
-          </button>
-        </div>
-      ) : !usable ? (
+      {!usable ? (
         <ErrorText error="This invite link has expired or is no longer valid. Ask your admin for a new one." />
       ) : user ? (
         <div className="space-y-4">
@@ -473,7 +484,7 @@ export function JoinPage() {
             onClick={() =>
               api(`/invites/${code}/accept`, { method: 'POST' })
                 .then(refresh)
-                .then(() => finishJoin(user.email), (e: Error) => setAcceptError(e.message))
+                .then(finishJoin, (e: Error) => setAcceptError(e.message))
             }
           >
             Join as {user.name}

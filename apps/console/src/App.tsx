@@ -42,6 +42,7 @@ export function App() {
       setStore(s);
     });
   useEffect(() => void reload(), []);
+  useEffect(() => bridge.invite.onOpen(() => void reload()), []);
   useEffect(() => bridge.update.onReady((v) => setStore((s) => (s ? { ...s, updateReady: v } : s))), []);
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export function App() {
   }, [store, open]);
 
   if (!store) return <Splash />;
-  if (!store.loggedIn) return <Login store={store} onDone={reload} />;
+  if (!store.loggedIn || store.pendingInvite) return <Login store={store} onDone={reload} />;
 
   const theme: SlideTheme = { ...DEFAULT_THEME, ...(store.theme ?? {}) };
   const behavior: ConsoleBehaviorSettings = { ...DEFAULT_BEHAVIOR, ...(store.consoleSettings ?? {}) };
@@ -217,12 +218,40 @@ function Login({ store, onDone }: { store: StoreState; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [showServer, setShowServer] = useState(false);
-  const cachedLogo = localStorage.getItem('shalom.console.logo');
-  const cachedChurch = localStorage.getItem('shalom.console.churchName');
+  // Opened from an operator invite link: offer to create an account (or sign in) and join that church.
+  const inviteCode = store.pendingInvite;
+  const [invite, setInvite] = useState<{ church: { name: string; logoSquareUrl?: string | null }; usable: boolean } | null>(null);
+  const [haveAccount, setHaveAccount] = useState(false);
+  useEffect(() => {
+    if (!inviteCode) return;
+    bridge.api<{ church: { name: string; logoSquareUrl?: string | null }; usable: boolean }>(`/invites/${inviteCode}`).then((res) => {
+      if (res.ok) setInvite(res.data!);
+      else setError(res.error ?? 'This invite link is not valid.');
+    });
+  }, [inviteCode]);
+  const joining = Boolean(inviteCode) && !haveAccount;
+  const [typingCode, setTypingCode] = useState(false);
+  const cachedLogo = invite ? (invite.church.logoSquareUrl ?? null) && `${store.apiUrl.replace(/\/$/, '')}${invite.church.logoSquareUrl}` : localStorage.getItem('shalom.console.logo');
+  const cachedChurch = invite?.church.name ?? localStorage.getItem('shalom.console.churchName');
+
+  const run = async (action: () => Promise<{ ok: boolean; status?: number; error?: string }>) => {
+    setBusy(true);
+    setError(null);
+    const res = await action();
+    setBusy(false);
+    if (res.ok) onDone();
+    else setError(res.error ?? 'Something went wrong');
+  };
+  const notNow = () => bridge.invite.dismiss().then(onDone);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+    if (joining) {
+      return run(() =>
+        bridge.register({ name: String(form.get('name')), email: String(form.get('email')), password: String(form.get('password')) }),
+      );
+    }
     setBusy(true);
     setError(null);
     const res = await bridge.login({
@@ -308,12 +337,35 @@ function Login({ store, onDone }: { store: StoreState; onDone: () => void }) {
               </div>
 
               <div className="space-y-1">
-                <h1 className="text-[1.7rem] leading-tight font-bold tracking-[-0.025em] text-ink">Welcome Back</h1>
-                <p className="text-xs text-muted sm:text-[13px]">Please login to your projector console</p>
+                <h1 className="text-[1.7rem] leading-tight font-bold tracking-[-0.025em] text-ink">
+                  {inviteCode ? `Join ${invite?.church.name ?? 'your church'}` : 'Welcome Back'}
+                </h1>
+                <p className="text-xs text-muted sm:text-[13px]">
+                  {joining ? 'Create your projector operator account' : inviteCode ? 'Log in to join as projector operator' : 'Please login to your projector console'}
+                </p>
               </div>
             </div>
 
+            {inviteCode && store.loggedIn && (
+              <button type="button" className="btn-primary h-11 w-full rounded-xl text-sm font-semibold" disabled={busy || !invite?.usable} onClick={() => run(() => bridge.invite.accept())}>
+                Join as {store.user?.name}
+              </button>
+            )}
+            {inviteCode && invite && !invite.usable && (
+              <p role="alert" className="rounded-xl border border-live/25 bg-live-soft px-3 py-2 text-xs font-medium text-live">
+                This invite link has expired or is no longer valid. Ask your admin for a new one.
+              </p>
+            )}
+
             <form onSubmit={submit} className="space-y-3.5">
+              {joining && (
+                <div>
+                  <label className="sr-only" htmlFor="name">
+                    Your name
+                  </label>
+                  <input id="name" name="name" autoComplete="name" placeholder="Your name" required className="field min-h-11 px-4" />
+                </div>
+              )}
               <div>
                 <label className="sr-only" htmlFor="email">
                   Email
@@ -338,8 +390,9 @@ function Login({ store, onDone }: { store: StoreState; onDone: () => void }) {
                   id="password"
                   name="password"
                   type={showPass ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="Password"
+                  autoComplete={joining ? 'new-password' : 'current-password'}
+                  minLength={joining ? 8 : undefined}
+                  placeholder={joining ? 'Create password (8+ chars)' : 'Password'}
                   required
                   className="field min-h-11 px-4 pr-11"
                 />
@@ -389,9 +442,41 @@ function Login({ store, onDone }: { store: StoreState; onDone: () => void }) {
               )}
 
               <button className="btn-primary h-11 w-full rounded-xl text-sm font-semibold" disabled={busy}>
-                {busy ? 'Signing in…' : 'Login'}
+                {busy ? 'Please wait…' : joining ? 'Create account and join' : 'Login'}
               </button>
             </form>
+
+            {!inviteCode &&
+              (typingCode ? (
+                <form
+                  className="flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void bridge.invite.set(String(new FormData(e.currentTarget).get('code'))).then(onDone);
+                  }}
+                >
+                  <label className="sr-only" htmlFor="invite-code">
+                    Invite code
+                  </label>
+                  <input id="invite-code" name="code" placeholder="Invite code" required autoFocus spellCheck={false} className="field min-h-10 flex-1 px-3 font-mono text-sm" />
+                  <button className="btn h-10 px-4 text-xs">Continue</button>
+                </form>
+              ) : (
+                <button type="button" onClick={() => setTypingCode(true)} className="block w-full text-center text-xs font-semibold text-accent-ink hover:underline">
+                  New operator? Enter your invite code
+                </button>
+              ))}
+
+            {inviteCode && (
+              <div className="flex justify-between text-xs">
+                <button type="button" onClick={() => setHaveAccount((v) => !v)} className="font-semibold text-accent-ink hover:underline">
+                  {haveAccount ? 'I need a new account' : 'I already have an account'}
+                </button>
+                <button type="button" onClick={notNow} className="text-faint hover:text-ink">
+                  Not now
+                </button>
+              </div>
+            )}
 
             <p className="text-center text-xs text-faint">
               Offline-ready booth app · connects once to sync · v{store.version}

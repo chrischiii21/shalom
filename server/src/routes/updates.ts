@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { createWriteStream, mkdirSync, renameSync } from 'node:fs';
+import { createWriteStream, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Router } from 'express';
@@ -17,6 +17,17 @@ function tokenMatches(header: string | undefined, token: string): boolean {
 
 export function updatesRouter(config: Config): Router {
   const router = Router();
+
+  // A stable "download the console" link: redirects to the installer named in latest.yml.
+  router.get('/download', (_req, res) => {
+    let yml = '';
+    try {
+      yml = readFileSync(resolve(config.UPDATES_DIR, 'latest.yml'), 'utf8');
+    } catch {}
+    const file = /^path:\s*(\S+)\s*$/m.exec(yml)?.[1];
+    if (!file || !FILE_NAME.test(file)) throw notFound('No console release yet');
+    res.redirect(302, `/updates/${file}`);
+  });
 
   router.put('/:file', async (req, res) => {
     // No token configured: uploads are switched off.

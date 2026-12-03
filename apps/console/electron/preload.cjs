@@ -6,6 +6,13 @@ contextBridge.exposeInMainWorld('shalom', {
   api: (path, init) => ipcRenderer.invoke('api', path, init),
   login: (input) => ipcRenderer.invoke('login', input),
   logout: () => ipcRenderer.invoke('logout'),
+  register: (input) => ipcRenderer.invoke('register', input),
+  invite: {
+    onOpen: (fn) => ipcRenderer.on('invite', (_e, code) => fn(code)),
+    set: (code) => ipcRenderer.invoke('invite:set', code),
+    accept: () => ipcRenderer.invoke('invite:accept'),
+    dismiss: () => ipcRenderer.invoke('invite:dismiss'),
+  },
   sync: (churchId, serviceId) => ipcRenderer.invoke('sync', churchId, serviceId),
   syncSongs: (churchId) => ipcRenderer.invoke('syncSongs', churchId),
   loadBibles: () => ipcRenderer.invoke('bible:load'),

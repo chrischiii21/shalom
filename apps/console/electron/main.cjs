@@ -245,6 +245,51 @@ function openOutput() {
   });
 }
 
+// Invite links: an operator invite on the web opens shalom://join/<code>, which starts (or focuses) this app.
+let pendingInvite = null;
+const inviteFrom = (argv) => argv.map((a) => /^shalom:\/\/join\/([A-Za-z0-9_-]+)/i.exec(a)?.[1]).find(Boolean) ?? null;
+if (!app.requestSingleInstanceLock()) app.exit(0);
+if (app.isPackaged) app.setAsDefaultProtocolClient('shalom');
+pendingInvite = inviteFrom(process.argv);
+app.on('second-instance', (_e, argv) => {
+  const code = inviteFrom(argv);
+  if (code) {
+    pendingInvite = code;
+    operatorWindow?.webContents.send('invite', code);
+  }
+  if (operatorWindow?.isMinimized()) operatorWindow.restore();
+  operatorWindow?.focus();
+});
+
+/** Save a successful login or sign-up, cache church logos, then sync songs and look for updates. */
+async function finishSignIn(data) {
+  let memberships = data.memberships ?? [];
+  writeStore({ ...readStore(), token: data.token, user: data.user, memberships });
+  // Signed in from an invite link with an existing account: join that church now.
+  if (pendingInvite) {
+    const joined = await api(`/invites/${pendingInvite}/accept`, { method: 'POST' });
+    if (!joined.ok) return joined;
+    memberships = joined.data.memberships;
+    pendingInvite = null;
+  }
+  memberships = await Promise.all(
+    memberships.map(async (m) => {
+      try {
+        const logoSquareUrl = m.church?.logoSquareUrl ? await cacheImage(m.church.logoSquareUrl) : m.church?.logoSquareUrl;
+        return { ...m, church: { ...m.church, logoSquareUrl } };
+      } catch {
+        return m;
+      }
+    }),
+  );
+  const updatedStore = { ...readStore(), memberships };
+  writeStore(updatedStore);
+  const activeChurchId = updatedStore.churchId || memberships[0]?.church?.id;
+  if (activeChurchId) await syncSongs(activeChurchId).catch(() => {});
+  checkForUpdates();
+  return { ok: true };
+}
+
 app.whenReady().then(() => {
   protocol.handle('sfcache', (request) => {
     const name = path.basename(new URL(request.url).pathname);
@@ -253,7 +298,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('store:get', () => {
     const { token, ...rest } = readStore();
-    return { ...rest, loggedIn: Boolean(token), version: app.getVersion(), updateReady, releaseNotes: require('../package.json').shalomReleaseNotes ?? [] };
+    return { ...rest, loggedIn: Boolean(token), version: app.getVersion(), updateReady, pendingInvite, releaseNotes: require('../package.json').shalomReleaseNotes ?? [] };
   });
   ipcMain.handle('store:patch', (_e, patch) => {
     const store = { ...readStore(), ...patch };
@@ -265,24 +310,26 @@ app.whenReady().then(() => {
   ipcMain.handle('login', async (_e, { apiUrl, email, password }) => {
     writeStore({ ...readStore(), apiUrl });
     const res = await api('/auth/login', { body: { email, password } });
-    if (res.ok) {
-      const memberships = await Promise.all(
-        (res.data.memberships ?? []).map(async (m) => {
-          try {
-            const logoSquareUrl = m.church?.logoSquareUrl ? await cacheImage(m.church.logoSquareUrl) : m.church?.logoSquareUrl;
-            return { ...m, church: { ...m.church, logoSquareUrl } };
-          } catch {
-            return m;
-          }
-        }),
-      );
-      const updatedStore = { ...readStore(), token: res.data.token, user: res.data.user, memberships };
-      writeStore(updatedStore);
-      const activeChurchId = updatedStore.churchId || memberships[0]?.church?.id;
-      if (activeChurchId) await syncSongs(activeChurchId).catch(() => {});
-      checkForUpdates();
-    }
-    return res.ok ? { ok: true } : res;
+    return res.ok ? finishSignIn(res.data) : res;
+  });
+  // New account from an invite link: the server adds the invite's church and roles.
+  ipcMain.handle('register', async (_e, { name, email, password }) => {
+    const res = await api('/auth/register', { body: { name, email, password, inviteCode: pendingInvite } });
+    if (!res.ok) return res;
+    pendingInvite = null;
+    return finishSignIn(res.data);
+  });
+  // Already signed in: add the invite's church to this account.
+  ipcMain.handle('invite:accept', () => {
+    const { token, user } = readStore();
+    return finishSignIn({ token, user });
+  });
+  // Typed on the login screen: a bare code, or a pasted invite link.
+  ipcMain.handle('invite:set', (_e, text) => {
+    pendingInvite = /([A-Za-z0-9_-]+)\/?\s*$/.exec(String(text).trim())?.[1] ?? null;
+  });
+  ipcMain.handle('invite:dismiss', () => {
+    pendingInvite = null;
   });
   ipcMain.handle('logout', () => {
     const { token: _token, ...rest } = readStore();

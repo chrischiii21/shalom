@@ -26,6 +26,17 @@ describe('console update uploads', () => {
     expect(res.headers['cache-control']).toBe('no-cache');
   });
 
+  it('redirects /api/updates/download to the latest installer', async () => {
+    await request(app)
+      .put('/api/updates/latest.yml')
+      .set('Authorization', `Bearer ${TOKEN}`)
+      .set('Content-Type', 'application/octet-stream')
+      .send(Buffer.from('version: 1.2.3\npath: Shalom-Console-Setup-1.2.3.exe\n'));
+    const res = await request(app).get('/api/updates/download');
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('/updates/Shalom-Console-Setup-1.2.3.exe');
+  });
+
   it('rejects a wrong token', async () => {
     expect((await put('latest.yml', 'y'.repeat(40))).status).toBe(401);
   });
