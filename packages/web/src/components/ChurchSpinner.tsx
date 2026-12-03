@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import { AuthContext } from '../auth';
+import { assetUrl } from '../api';
 
 const LOGO_CACHE_KEY = 'shalom.churchLogo';
 const NAME_CACHE_KEY = 'shalom.churchName';
@@ -37,7 +38,7 @@ export function ChurchSpinner({
           className="absolute inset-0 animate-spin rounded-full border-2 border-line-strong border-t-accent"
         />
         {resolvedLogo ? (
-          <img src={resolvedLogo} alt="" className={`${dims.inner} rounded-full object-cover shadow-xs`} />
+          <img src={assetUrl(resolvedLogo)} alt="" className={`${dims.inner} rounded-full object-cover shadow-xs`} />
         ) : (
           <span
             aria-hidden="true"

@@ -3,6 +3,9 @@ import type { Role } from '@shalom/shared';
 const BASE = import.meta.env.VITE_API_URL ?? '';
 const TOKEN_KEY = 'shalom.token';
 
+/** Files the API serves (e.g. /uploads/logo.png) live on the API host, not on the web app's. */
+export const assetUrl = (url: string) => (url.startsWith('/') ? `${BASE}${url}` : url);
+
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
   set: (token: string | null) => (token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY)),

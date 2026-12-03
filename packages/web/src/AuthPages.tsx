@@ -1,7 +1,7 @@
 import { ROLE_LABELS, type Role } from '@shalom/shared';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api, type MembershipSummary, type User } from './api';
+import { api, assetUrl, type MembershipSummary, type User } from './api';
 import avatarMusician from './assets/avatar-musician.jpg';
 import avatarPastor from './assets/avatar-pastor.jpg';
 import { applyChurchTheme, useAuth, type ShalomAppKind } from './auth';
@@ -44,7 +44,7 @@ function BrandEmblem({ app, logo, name }: { app: ShalomAppKind; logo?: string | 
   return (
     <div className="inline-flex items-center justify-center gap-2.5">
       {logo ? (
-        <img src={logo} alt="" className="size-10 rounded-full border border-line object-cover shadow-xs" />
+        <img src={assetUrl(logo)} alt="" className="size-10 rounded-full border border-line object-cover shadow-xs" />
       ) : (
         <span
           className="flex size-10 items-center justify-center rounded-full bg-accent text-white shadow-[0_6px_18px_-4px_rgb(255_112_28/0.45)]"
