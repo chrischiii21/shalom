@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/montserrat/wght-italic.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --church: #ff7324;
+  --sf-on-accent: #ffffff;
+
+  --sf-canvas: #eef1f6;
+  --sf-surface: #ffffff;
+  --sf-panel: rgb(255 255 255 / 0.88);
+  --sf-glass: rgb(255 255 255 / 0.94);
+  --sf-glass-strong: #ffffff;
+  --sf-subtle: #f4f5f8;
+  --sf-ink: #14171f;
+  --sf-muted: #666d7c;
+  --sf-faint: #98a0af;
+  --sf-line: rgb(15 23 42 / 0.06);
+  --sf-line-hairline: rgb(15 23 42 / 0.07);
+  --sf-line-strong: rgb(15 23 42 / 0.13);
+
+  --sf-edge-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.95), 0 0 0 1px rgb(15 23 42 / 0.055);
+  --sf-panel-shadow: 0 10px 30px -10px rgb(15 23 42 / 0.08), 0 2px 6px -1px rgb(15 23 42 / 0.04);
+  --sf-ambient:
+    radial-gradient(ellipse 65% 45% at 12% 0%, color-mix(in srgb, var(--church) 11%, transparent), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 92% 100%, color-mix(in srgb, var(--church) 8%, transparent), transparent 55%);
+
+  --sf-accent: var(--church);
+  --sf-accent-hover: color-mix(in srgb, var(--church) 85%, #000000);
+  --sf-accent-soft: color-mix(in srgb, var(--church) 12%, transparent);
+  --sf-accent-ink: color-mix(in srgb, var(--church) 78%, #000000);
+  --sf-accent-glow: color-mix(in srgb, var(--church) 40%, transparent);
+
+  --sf-live: #e11d48;
+  --sf-live-soft: rgb(225 29 72 / 0.11);
+  --sf-ready: #10966b;
+  --sf-ready-soft: rgb(16 150 107 / 0.11);
+  --sf-warn: #d97706;
+  --sf-warn-soft: rgb(217 119 6 / 0.12);
+}
+
+[data-theme="dark"] {
+  --sf-canvas: #0b0e14;
+  --sf-surface: #131722;
+  --sf-panel: rgb(19 23 34 / 0.88);
+  --sf-glass: rgb(19 23 34 / 0.90);
+  --sf-glass-strong: #171c29;
+  --sf-subtle: #1b2130;
+  --sf-ink: #f4f6fa;
+  --sf-muted: #9aa2b2;
+  --sf-faint: #677083;
+  --sf-line: rgb(255 255 255 / 0.08);
+  --sf-line-hairline: rgb(255 255 255 / 0.075);
+  --sf-line-strong: rgb(255 255 255 / 0.14);
+
+  --sf-edge-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.07);
+  --sf-panel-shadow: 0 16px 38px -10px rgb(0 0 0 / 0.60), 0 2px 8px rgb(0 0 0 / 0.35);
+  --sf-ambient:
+    radial-gradient(ellipse 65% 45% at 14% 0%, color-mix(in srgb, var(--church) 14%, transparent), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 88% 100%, color-mix(in srgb, var(--church) 9%, transparent), transparent 55%);
+
+  --sf-accent: var(--church);
+  --sf-accent-hover: color-mix(in srgb, var(--church) 86%, #000000);
+  --sf-accent-soft: color-mix(in srgb, var(--church) 18%, transparent);
+  --sf-accent-ink: color-mix(in srgb, var(--church) 72%, #ffffff);
+  --sf-accent-fg: var(--church-ink);
+  --sf-accent-glow: color-mix(in srgb, var(--church) 30%, transparent);
+
+  --sf-live: #fb7185;
+  --sf-live-soft: rgb(251 113 133 / 0.16);
+  --sf-ready: #24ba8c;
+  --sf-ready-soft: rgb(36 186 140 / 0.16);
+  --sf-warn: #f59e0b;
+  --sf-warn-soft: rgb(245 158 11 / 0.16);
+}
+
+@theme inline {
+  --color-canvas: var(--sf-canvas);
+  --color-surface: var(--sf-surface);
+  --color-panel: var(--sf-panel);
+  --color-glass: var(--sf-glass);
+  --color-glass-strong: var(--sf-glass-strong);
+  --color-subtle: var(--sf-subtle);
+  --color-ink: var(--sf-ink);
+  --color-muted: var(--sf-muted);
+  --color-faint: var(--sf-faint);
+  --color-line: var(--sf-line-hairline);
+  --color-line-strong: var(--sf-line-strong);
+
+  --color-accent: var(--sf-accent);
+  --color-accent-hover: var(--sf-accent-hover);
+  --color-accent-soft: var(--sf-accent-soft);
+  --color-accent-ink: var(--sf-accent-ink);
+  --color-accent-fg: var(--sf-on-accent);
+  --color-accent-fg: var(--sf-accent-fg);
+
+  --color-live: var(--sf-live);
+  --color-live-soft: var(--sf-live-soft);
+  --color-ready: var(--sf-ready);
+  --color-ready-soft: var(--sf-ready-soft);
+  --color-warn: var(--sf-warn);
+  --color-warn-soft: var(--sf-warn-soft);
+
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+  --font-display: "Montserrat Variable", "Geist Variable", sans-serif;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+html {
+  accent-color: var(--sf-accent);
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased select-none transition-colors duration-200;
+  background-image: var(--sf-ambient);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .glass {
+    background: var(--sf-glass);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: var(--sf-edge-highlight), var(--sf-panel-shadow);
+    border: 1px solid var(--sf-line);
+  }
+
+  .glass-panel {
+    background: var(--sf-panel);
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+  }
+
+  .glass-strong {
+    background: var(--sf-glass-strong);
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    box-shadow: var(--sf-edge-highlight), var(--sf-panel-shadow);
+    border: 1px solid var(--sf-line);
+  }
+
+  .hero-orange {
+    background: linear-gradient(160deg, #ff812c 0%, #ff701c 56%, #f56817 100%);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.30), 0 16px 36px -12px rgb(255 112 28 / 0.42);
+    color: #ffffff;
+  }
+
+  [data-theme="dark"] .hero-orange {
+    background: linear-gradient(160deg, #f47222 0%, #e56215 58%, #d4540c 100%);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.22), 0 18px 40px -12px rgb(255 112 28 / 0.28);
+  }
+
+  .hero-brand {
+    background: linear-gradient(155deg, color-mix(in srgb, var(--church) 90%, #ffffff) 0%, var(--church) 55%, color-mix(in srgb, var(--church) 82%, #000000) 100%);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.28), 0 16px 36px -12px var(--sf-accent-glow);
+    color: var(--church-ink);
+  }
+
+  [data-theme="dark"] .hero-brand {
+    background: linear-gradient(155deg, color-mix(in srgb, var(--church) 88%, #ffffff) 0%, color-mix(in srgb, var(--church) 88%, #000000) 56%, color-mix(in srgb, var(--church) 68%, #000000) 100%);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.20), 0 18px 40px -12px var(--sf-accent-glow);
+  }
+
+  .btn {
+    background: var(--sf-glass-strong);
+    box-shadow: var(--sf-edge-highlight);
+    border: 1px solid var(--sf-line);
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-subtle active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--sf-accent) 0%, color-mix(in srgb, var(--sf-accent) 88%, #000000) 100%);
+    color: var(--sf-accent-fg);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.24), 0 6px 16px -4px var(--sf-accent-glow);
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition hover:brightness-105 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .field {
+    background: var(--sf-subtle);
+    @apply w-full rounded-xl border border-transparent px-3.5 py-2 text-sm text-ink select-text transition placeholder:text-faint focus:border-accent focus:bg-glass-strong focus:ring-4 focus:ring-accent/15 focus:outline-none;
+  }
+
+  .label {
+    @apply mb-1 block text-xs font-medium text-muted;
+  }
+
+  .kbd {
+    @apply inline-flex items-center justify-center rounded-md border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted;
+  }
+}
+
+/* A slide is drawn at 16:9 and sized with container units, so thumbnails and the projector look the same. */
+.slide {
+  container-type: size;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes sf-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

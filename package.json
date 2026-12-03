@@ -1,0 +1,17 @@
+{
+  "name": "setflow",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Setflow: worship lineups, chords and projection for churches. A CGM Digital Solutions project.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @setflow/server --filter @setflow/musician --filter @setflow/pastor dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "dev:api": "pnpm --filter @setflow/server dev"
+  }
+}
