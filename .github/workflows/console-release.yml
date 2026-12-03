@@ -1,14 +1,29 @@
 # Builds the console installer and publishes it as an auto-update.
-# Start a release by pushing a tag: git tag console-v0.2.0 && git push origin console-v0.2.0
+# Runs on its own on every push to main that changes the console or the code it bundles.
+# Version: major.minor from apps/console/package.json, patch = this workflow's run number
+# (e.g. 0.1.7). Bump major.minor in package.json for a bigger release.
+# A tag (git tag console-v1.0.0 && git push origin console-v1.0.0) still releases that exact version.
 # Installed consoles download it from <API>/updates and install it the next time they are closed.
 name: Console release
 
 on:
   push:
+    branches: [main]
+    paths:
+      - 'apps/console/**'
+      - 'packages/shared/**'
+      - 'data/bible/**'
+      - '.github/workflows/console-release.yml'
     tags: ['console-v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+# One release at a time, in order, so latest.yml never goes backwards.
+concurrency:
+  group: console-release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -27,8 +42,20 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter "@shalom/console..."
 
-      - name: Set version from tag
-        run: node -e "const f='apps/console/package.json';const p=require('./'+f);p.version=process.argv[1];require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')" "${GITHUB_REF_NAME#console-v}"
+      - name: Set version and server
+        env:
+          API_URL: ${{ secrets.SHALOM_API_URL }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/console-v* ]]; then
+            VERSION="${GITHUB_REF_NAME#console-v}"
+          else
+            BASE=$(node -p "require('./apps/console/package.json').version.split('.').slice(0,2).join('.')")
+            VERSION="$BASE.$GITHUB_RUN_NUMBER"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # shalomApiUrl: the server a fresh install connects to without anyone typing it.
+          node -e "const f='apps/console/package.json';const p=require('./'+f);p.version=process.argv[1];p.shalomApiUrl=process.argv[2].replace(/\/$/,'');require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')" "$VERSION" "$API_URL"
+          echo "Releasing console $VERSION"
 
       - run: pnpm --filter @shalom/console dist
 
@@ -51,4 +78,4 @@ jobs:
       - name: Attach the installer to a GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" apps/console/release/Shalom-Console-Setup-*.exe --title "Console ${GITHUB_REF_NAME#console-v}" --generate-notes
+        run: gh release create "console-v$VERSION" apps/console/release/Shalom-Console-Setup-*.exe --target "$GITHUB_SHA" --title "Console $VERSION" --generate-notes

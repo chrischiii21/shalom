@@ -393,7 +393,7 @@ function Login({ store, onDone }: { store: StoreState; onDone: () => void }) {
             </form>
 
             <p className="text-center text-xs text-faint">
-              Offline-ready booth app · connects once to sync
+              Offline-ready booth app · connects once to sync · v{store.version}
             </p>
           </div>
         </div>
@@ -483,6 +483,7 @@ function ServicePicker({
 
         <div className="ml-auto flex items-center gap-2">
           <span className="hidden text-xs font-medium text-muted sm:inline">{store.user?.name}</span>
+          <span className="font-mono text-[11px] text-faint" title="Console version">v{store.version}</span>
           <button type="button" onClick={onOpenSettings} className="btn h-8 px-3 text-xs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-3.5" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />

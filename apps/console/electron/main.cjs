@@ -33,12 +33,19 @@ if (process.env.SHALOM_USER_DATA) app.setPath('userData', process.env.SHALOM_USE
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'sfcache', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
+// Release builds get the production server baked into package.json by CI (shalomApiUrl); development uses the local API.
+const DEFAULT_API_URL = (app.isPackaged && require('../package.json').shalomApiUrl) || 'http://localhost:4000';
+
 function readStore() {
+  let store;
   try {
-    return JSON.parse(fs.readFileSync(STORE_FILE(), 'utf8'));
+    store = JSON.parse(fs.readFileSync(STORE_FILE(), 'utf8'));
   } catch {
-    return { apiUrl: 'http://localhost:4000', services: {}, theme: {}, mediaLibrary: [] };
+    store = { services: {}, theme: {}, mediaLibrary: [] };
   }
+  // An installed console never talks to localhost: fall back to the built-in server.
+  if (!store.apiUrl || (app.isPackaged && /localhost|127\.0\.0\.1/.test(store.apiUrl))) store.apiUrl = DEFAULT_API_URL;
+  return store;
 }
 function writeStore(store) {
   const tmp = `${STORE_FILE()}.tmp`;
@@ -239,7 +246,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('store:get', () => {
     const { token, ...rest } = readStore();
-    return { ...rest, loggedIn: Boolean(token) };
+    return { ...rest, loggedIn: Boolean(token), version: app.getVersion() };
   });
   ipcMain.handle('store:patch', (_e, patch) => {
     const store = { ...readStore(), ...patch };

@@ -25,6 +25,8 @@ export interface MediaItem {
 export interface StoreState {
   apiUrl: string;
   loggedIn: boolean;
+  /** Installed console version, e.g. 0.1.7. */
+  version: string;
   user?: { id: string; name: string; email: string } | null;
   memberships?: { church: { id: string; name: string; logoSquareUrl?: string | null; brandColor?: string | null }; roles: string[] }[];
   churchId?: string;

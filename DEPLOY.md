@@ -121,15 +121,18 @@ Also check **setflow-api** → **Settings** → **Disk**: a disk must be mounted
 
 ## Releasing
 
-**API and web apps:** push to `main`. Render and Cloudflare rebuild on their own.
+Push to `main`. Everything else is automatic:
 
-**Console:** bump the tag:
+- **API:** Render redeploys.
+- **Web apps:** Cloudflare rebuilds.
+- **Console:** if the push changes `apps/console/`, `packages/shared/` or `data/bible/`, the **Console release** workflow builds a new installer, uploads it to the API and attaches it to a GitHub release (about 3 minutes). The version is `<major>.<minor>.<run number>` from `apps/console/package.json`, e.g. `0.1.7`.
 
-```
-git tag console-v0.2.0
-git push origin console-v0.2.0
-```
+Installed consoles check for updates at startup, after login and every 6 hours, download in the background and install when the app is closed, so a running service is never interrupted. No new setup.exe needed.
 
-The workflow builds `Shalom-Console-Setup-0.2.0.exe`, uploads it to the API, and attaches it to a GitHub release. Installed consoles check for updates at startup, after login and every 6 hours, download in the background and install when the app is closed, so a running service is never interrupted. No new setup.exe needed.
+Optional:
 
-Tags must go up (`0.2.0` → `0.2.1`); the updater ignores a version that isn't newer than the installed one.
+- **Bigger release:** bump major or minor in `apps/console/package.json` (e.g. `0.1.0` → `0.2.0`); the next push releases `0.2.<run number>`.
+- **Release without a code change:** GitHub → **Actions** → **Console release** → **Run workflow**.
+- **Exact version:** `git tag console-v1.0.0 && git push origin console-v1.0.0`.
+
+Versions must go up; the updater ignores one that isn't newer than the installed version. Release by Saturday and have the operator open and close the console once while online, so the update is in before the service.

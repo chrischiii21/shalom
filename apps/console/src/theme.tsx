@@ -6,10 +6,10 @@ export type ConsoleThemeMode = 'light' | 'dark';
 const THEME_KEY = 'shalom.console.theme';
 
 export function getInitialConsoleTheme(): ConsoleThemeMode {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   const saved = localStorage.getItem(THEME_KEY);
   if (saved === 'light' || saved === 'dark') return saved;
-  return 'dark';
+  return 'light';
 }
 
 export function applyConsoleTheme(theme: ConsoleThemeMode) {
