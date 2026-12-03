@@ -12,9 +12,9 @@
 
 - [x] 1. MongoDB Atlas
 - [x] 2. API on Render (`https://shalom-api.onrender.com/api/health` returns `{"ok":true,...}`)
-- [ ] 3. Web apps on Cloudflare Workers
-- [ ] 4. Point Render at the web apps
-- [ ] 5. GitHub secrets for console releases
+- [x] 3. Web apps on Cloudflare Workers
+- [x] 4. Point Render at the web apps
+- [x] 5. GitHub secrets for console releases
 - [ ] 6. First console release and install
 - [ ] 7. Clean up the old `setflow-api` service on Render
 
