@@ -22,7 +22,7 @@ export function createApp(config: Config): Express {
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'setflow-api' });
+    res.json({ ok: true, service: 'shalom-api' });
   });
 
   app.use('/api/auth', authRouter(config));

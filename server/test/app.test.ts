@@ -11,7 +11,7 @@ describe('API basics (no database)', () => {
   it('answers the health check', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, service: 'setflow-api' });
+    expect(res.body).toEqual({ ok: true, service: 'shalom-api' });
   });
 
   it('returns 404 JSON for unknown endpoints', async () => {

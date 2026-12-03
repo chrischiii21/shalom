@@ -1,4 +1,4 @@
-# Setflow
+# Shalom
 
 Worship lineups, chords and projection for churches. A CGM Digital Solutions project.
 
@@ -96,4 +96,4 @@ curl -X POST http://localhost:4000/api/auth/register \
 
 1. Scaffold `apps/musician` with Vite (see its README).
 2. Add the service and lineup endpoints: `GET/POST /services`, `GET/PUT /services/:id/lineup`, `POST /services/:id/lineup/submit`.
-3. Build the song editor, lineup builder and the three views using `@setflow/shared`.
+3. Build the song editor, lineup builder and the three views using `@shalom/shared`.

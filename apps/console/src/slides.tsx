@@ -7,7 +7,7 @@ import {
   type BibleData,
   type DeckSlide,
   type VerseSlide,
-} from '@setflow/shared';
+} from '@shalom/shared';
 import type { CSSProperties } from 'react';
 import type { ConsoleBehaviorSettings, ServiceBundle, SlideTheme, Song } from './bridge';
 

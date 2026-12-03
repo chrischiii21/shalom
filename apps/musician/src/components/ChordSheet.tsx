@@ -6,11 +6,11 @@ import {
   toPlainLyrics,
   transposeSheetToKey,
   type Line,
-} from '@setflow/shared';
+} from '@shalom/shared';
 import { useMemo, useState } from 'react';
 
 export type ViewMode = 'chords' | 'numbers' | 'lyrics';
-const VIEW_KEY = 'setflow.view';
+const VIEW_KEY = 'shalom.view';
 
 /** The musician's preferred view, remembered on this phone. */
 export function useViewMode(): [ViewMode, (mode: ViewMode) => void] {

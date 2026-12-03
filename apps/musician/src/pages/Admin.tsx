@@ -1,6 +1,6 @@
-import { ROLE_LABELS, ROLES, type Role } from '@setflow/shared';
+import { ROLE_LABELS, ROLES, type Role } from '@shalom/shared';
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { api, ApiError, applyChurchTheme, ConfirmButton, ErrorText, extractLogoColors, formatDate, Toast, tokenStore, useAuth, useChurchPath, useLoad, type Church, type User } from '@setflow/web';
+import { api, ApiError, applyChurchTheme, ConfirmButton, ErrorText, extractLogoColors, formatDate, Toast, tokenStore, useAuth, useChurchPath, useLoad, type Church, type User } from '@shalom/web';
 
 interface MemberRow {
   user: User;
@@ -259,7 +259,7 @@ export function AdminPage() {
       await refresh();
       church.reload();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Can't reach Setflow. Check your internet connection.");
+      setError(err instanceof ApiError ? err.message : "Can't reach Shalom. Check your internet connection.");
     } finally {
       setUploading(null);
     }

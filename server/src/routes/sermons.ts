@@ -1,4 +1,4 @@
-import { isTranslationCode, parseRef } from '@setflow/shared';
+import { isTranslationCode, parseRef } from '@shalom/shared';
 import { randomBytes } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';

@@ -1,4 +1,4 @@
-// Scripted smoke run: SETFLOW_SMOKE=<dir> electron . — syncs the first service, puts a slide live,
+// Scripted smoke run: SHALOM_SMOKE=<dir> electron . — syncs the first service, puts a slide live,
 // opens the output window, saves screenshots to <dir>, then quits. Used to check the console end to end.
 const { app } = require('electron');
 const fs = require('node:fs');

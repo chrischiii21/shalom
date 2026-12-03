@@ -1,4 +1,4 @@
-import { api, ArrowIcon, ErrorText, formatDate, Select, useAuth, useChurchPath, useLoad, VerseOfTheDay, type Service, type ServiceDetail } from '@setflow/web';
+import { api, ArrowIcon, ErrorText, formatDate, Select, useAuth, useChurchPath, useLoad, VerseOfTheDay, type Service, type ServiceDetail } from '@shalom/web';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Icon } from '../components/Layout';
@@ -268,9 +268,9 @@ export function ServicesPage() {
         <section className="card flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <span className="chip border border-accent/25 bg-accent-soft text-accent-ink">Projector Operator</span>
-            <h2 className="text-lg font-bold tracking-tight text-ink">Run Sunday projection in the Setflow Console app</h2>
+            <h2 className="text-lg font-bold tracking-tight text-ink">Run Sunday projection in the Shalom Console app</h2>
             <p className="max-w-xl text-sm text-muted">
-              This browser portal shows worship schedules read-only. Open the <strong>Setflow Projector Console</strong> desktop app on the booth laptop (dev command: <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-xs text-ink">pnpm --filter @setflow/console dev</code>) and sign in with <span className="font-mono text-xs text-ink">{user?.email}</span>.
+              This browser portal shows worship schedules read-only. Open the <strong>Shalom Projector Console</strong> desktop app on the booth laptop (dev command: <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-xs text-ink">pnpm --filter @shalom/console dev</code>) and sign in with <span className="font-mono text-xs text-ink">{user?.email}</span>.
             </p>
           </div>
           <Link to="/songs" className="btn-ghost">

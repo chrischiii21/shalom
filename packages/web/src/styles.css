@@ -5,7 +5,7 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* --church is the church's brand colour, set at runtime (auth.tsx). Setflow defaults to #ff7324
+/* --church is the church's brand colour, set at runtime (auth.tsx). Shalom defaults to #ff7324
    on login, then adapts buttons, heroes, pills, and focus rings across every app to match the church. */
 :root {
   --church: #ff7324;

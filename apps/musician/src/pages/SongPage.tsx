@@ -1,7 +1,7 @@
-import { parseChordPro, suggestCapo, transposeKey } from '@setflow/shared';
+import { parseChordPro, suggestCapo, transposeKey } from '@shalom/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { api, ArrowIcon, ChurchSpinner, ErrorText, useAuth, useChurchPath, useLoad, type Song } from '@setflow/web';
+import { api, ArrowIcon, ChurchSpinner, ErrorText, useAuth, useChurchPath, useLoad, type Song } from '@shalom/web';
 import { ChordSheet, useViewMode, ViewSwitch } from '../components/ChordSheet';
 import { KeySelect } from '../components/KeySelect';
 

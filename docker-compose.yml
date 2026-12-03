@@ -6,7 +6,7 @@ services:
     ports:
       - "27017:27017"
     volumes:
-      - setflow-mongo:/data/db
+      - shalom-mongo:/data/db
 
 volumes:
-  setflow-mongo:
+  shalom-mongo:

@@ -1,4 +1,4 @@
-import type { SectionSummary } from '@setflow/web';
+import type { SectionSummary } from '@shalom/web';
 
 /** Build a song flow: tap a section to add it, tap a chip to remove it. */
 export function FlowEditor({

@@ -1,6 +1,6 @@
-# Setflow: notes for Claude
+# Shalom: notes for Claude
 
-Setflow is a church worship system: a musician web app (lineups, chords, keys), a pastor portal (PPT upload or verse entry) and a Windows projector console (Electron, offline-first), sharing one Node backend. The MVP plan is in `PLAN.md`; follow its scope and build order, and treat its "Out of scope for v1" list as off-limits unless asked.
+Shalom is a church worship system: a musician web app (lineups, chords, keys), a pastor portal (PPT upload or verse entry) and a Windows projector console (Electron, offline-first), sharing one Node backend. The MVP plan is in `PLAN.md`; follow its scope and build order, and treat its "Out of scope for v1" list as off-limits unless asked.
 
 ## Layout
 
@@ -13,8 +13,8 @@ Setflow is a church worship system: a musician web app (lineups, chords, keys), 
 ## Commands
 
 - `pnpm install`, `pnpm dev` (API :4000, musician :5173, pastor :5174), `pnpm dev:api`, `pnpm test`, `pnpm typecheck`, `pnpm build`
-- Console: `pnpm --filter @setflow/console dev`; installer: `pnpm --filter @setflow/console dist`
-- One package: `pnpm --filter @setflow/shared test`
+- Console: `pnpm --filter @shalom/console dev`; installer: `pnpm --filter @shalom/console dist`
+- One package: `pnpm --filter @shalom/shared test`
 - Server DB tests use mongodb-memory-server; `SKIP_DB_TESTS=1` skips them, `MONGODB_TEST_URI` points them at a real server.
 
 ## Conventions

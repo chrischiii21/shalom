@@ -1,4 +1,4 @@
-# Setflow API. Build from the repo root: docker build -f server/Dockerfile .
+# Shalom API. Build from the repo root: docker build -f server/Dockerfile .
 FROM node:22-bookworm-slim
 
 # LibreOffice + Poppler convert sermon PPTX/PDF uploads into slide images.
@@ -9,7 +9,7 @@ RUN apt-get update \
 RUN corepack enable
 WORKDIR /app
 COPY . .
-RUN pnpm install --frozen-lockfile --filter "@setflow/server..." && pnpm --filter @setflow/server build
+RUN pnpm install --frozen-lockfile --filter "@shalom/server..." && pnpm --filter @shalom/server build
 
 WORKDIR /app/server
 ENV NODE_ENV=production \

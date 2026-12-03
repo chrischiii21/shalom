@@ -7,7 +7,7 @@ import { createApp } from '../src/app';
 import { testConfig } from './helpers';
 
 const TOKEN = 'x'.repeat(40);
-const UPDATES_DIR = mkdtempSync(join(tmpdir(), 'setflow-updates-'));
+const UPDATES_DIR = mkdtempSync(join(tmpdir(), 'shalom-updates-'));
 const app = createApp({ ...testConfig, UPDATES_DIR, UPDATE_UPLOAD_TOKEN: TOKEN });
 
 const put = (file: string, token = TOKEN) =>

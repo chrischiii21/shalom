@@ -23,7 +23,7 @@ importers:
       '@fontsource-variable/montserrat':
         specifier: ^5.3.0
         version: 5.3.0
-      '@setflow/shared':
+      '@shalom/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@tailwindcss/vite':
@@ -62,10 +62,10 @@ importers:
 
   apps/musician:
     dependencies:
-      '@setflow/shared':
+      '@shalom/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@setflow/web':
+      '@shalom/web':
         specifier: workspace:*
         version: link:../../packages/web
       react:
@@ -105,10 +105,10 @@ importers:
 
   apps/pastor:
     dependencies:
-      '@setflow/shared':
+      '@shalom/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@setflow/web':
+      '@shalom/web':
         specifier: workspace:*
         version: link:../../packages/web
       react:
@@ -163,7 +163,7 @@ importers:
       '@fontsource-variable/montserrat':
         specifier: ^5.3.0
         version: 5.3.0
-      '@setflow/shared':
+      '@shalom/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -188,7 +188,7 @@ importers:
 
   server:
     dependencies:
-      '@setflow/shared':
+      '@shalom/shared':
         specifier: workspace:*
         version: link:../packages/shared
       bcryptjs:

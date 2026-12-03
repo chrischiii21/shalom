@@ -1,7 +1,7 @@
 // The only bridge between the renderer and Node: a small, fixed API.
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('setflow', {
+contextBridge.exposeInMainWorld('shalom', {
   store: { get: () => ipcRenderer.invoke('store:get'), patch: (patch) => ipcRenderer.invoke('store:patch', patch) },
   api: (path, init) => ipcRenderer.invoke('api', path, init),
   login: (input) => ipcRenderer.invoke('login', input),

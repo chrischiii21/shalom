@@ -1,4 +1,4 @@
-import { SECTION_TYPES } from '@setflow/shared';
+import { SECTION_TYPES } from '@shalom/shared';
 import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose';
 import { baseSchemaOptions, subSchemaOptions } from '../lib/schema';
 

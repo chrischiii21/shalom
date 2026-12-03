@@ -1,7 +1,7 @@
-# Render blueprint for the Setflow API. Render redeploys on every push to main.
+# Render blueprint for the Shalom API. Render redeploys on every push to main.
 services:
   - type: web
-    name: setflow-api
+    name: shalom-api
     runtime: docker
     dockerfilePath: ./server/Dockerfile
     dockerContext: .
@@ -11,7 +11,7 @@ services:
     autoDeploy: true
     healthCheckPath: /api/health
     disk:
-      name: setflow-data
+      name: shalom-data
       mountPath: /data
       sizeGB: 5
     envVars:

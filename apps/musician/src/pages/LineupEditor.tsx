@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api, ArrowIcon, ConfirmButton, ErrorText, formatDate, Select, useAuth, useChurchPath, useLoad, type LineupEntry, type ServiceDetail, type Song, type User } from '@setflow/web';
+import { api, ArrowIcon, ConfirmButton, ErrorText, formatDate, Select, useAuth, useChurchPath, useLoad, type LineupEntry, type ServiceDetail, type Song, type User } from '@shalom/web';
 import { FlowEditor } from '../components/FlowEditor';
 import { KeySelect } from '../components/KeySelect';
 

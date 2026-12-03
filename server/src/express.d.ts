@@ -1,4 +1,4 @@
-import type { Role } from '@setflow/shared';
+import type { Role } from '@shalom/shared';
 import type { Types } from 'mongoose';
 
 declare global {

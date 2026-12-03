@@ -1,4 +1,4 @@
-import { MAJOR_KEYS, MINOR_KEYS } from '@setflow/shared';
+import { MAJOR_KEYS, MINOR_KEYS } from '@shalom/shared';
 import { useEffect, useId, useRef, useState } from 'react';
 
 export function KeySelect({

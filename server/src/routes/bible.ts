@@ -1,4 +1,4 @@
-import { buildVerseSlides, formatRef, isTranslationCode, lookupRef, parseRef, TRANSLATION_CODES, TRANSLATION_LANGUAGE, verseOfTheDay } from '@setflow/shared';
+import { buildVerseSlides, formatRef, isTranslationCode, lookupRef, parseRef, TRANSLATION_CODES, TRANSLATION_LANGUAGE, verseOfTheDay } from '@shalom/shared';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { Config } from '../config';

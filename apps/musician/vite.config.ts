@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // ponytail: generic icon; the church logo as the home-screen icon needs a per-church manifest from the API.
       manifest: {
-        name: 'Setflow',
-        short_name: 'Setflow',
+        name: 'Shalom',
+        short_name: 'Shalom',
         description: 'Lineups, chords and keys for the worship team',
         theme_color: '#c85a24',
         background_color: '#f5f3ee',

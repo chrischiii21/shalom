@@ -37,8 +37,8 @@ export function App() {
   const reload = () =>
     bridge.store.get().then((s) => {
       const m = s.memberships?.find((x) => x.church.id === s.churchId) ?? s.memberships?.[0];
-      if (m?.church.logoSquareUrl) localStorage.setItem('setflow.console.logo', m.church.logoSquareUrl);
-      if (m?.church.name) localStorage.setItem('setflow.console.churchName', m.church.name);
+      if (m?.church.logoSquareUrl) localStorage.setItem('shalom.console.logo', m.church.logoSquareUrl);
+      if (m?.church.name) localStorage.setItem('shalom.console.churchName', m.church.name);
       setStore(s);
     });
   useEffect(() => void reload(), []);
@@ -172,8 +172,8 @@ export function App() {
 }
 
 function Splash() {
-  const logo = localStorage.getItem('setflow.console.logo');
-  const name = localStorage.getItem('setflow.console.churchName') ?? 'Setflow Console';
+  const logo = localStorage.getItem('shalom.console.logo');
+  const name = localStorage.getItem('shalom.console.churchName') ?? 'Shalom Console';
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3">
       <div className="relative flex size-16 items-center justify-center">
@@ -216,8 +216,8 @@ function Login({ store, onDone }: { store: StoreState; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [showServer, setShowServer] = useState(false);
-  const cachedLogo = localStorage.getItem('setflow.console.logo');
-  const cachedChurch = localStorage.getItem('setflow.console.churchName');
+  const cachedLogo = localStorage.getItem('shalom.console.logo');
+  const cachedChurch = localStorage.getItem('shalom.console.churchName');
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -299,7 +299,7 @@ function Login({ store, onDone }: { store: StoreState; onDone: () => void }) {
                   </span>
                 )}
                 <div className="text-left">
-                  <span className="block text-lg leading-tight font-bold tracking-tight text-ink">{cachedChurch || 'Setflow'}</span>
+                  <span className="block text-lg leading-tight font-bold tracking-tight text-ink">{cachedChurch || 'Shalom'}</span>
                   <span className="block font-mono text-[10px] font-medium tracking-wider text-faint uppercase">
                     Projector Console
                   </span>
@@ -464,7 +464,7 @@ function ServicePicker({
             <span className="flex size-8 items-center justify-center rounded-full bg-accent text-xs font-bold text-white shadow-xs" aria-hidden="true">
               S
             </span>
-            <span className="text-sm font-bold tracking-tight text-ink">Setflow</span>
+            <span className="text-sm font-bold tracking-tight text-ink">Shalom</span>
             <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-accent-ink uppercase">
               Projector Console
             </span>

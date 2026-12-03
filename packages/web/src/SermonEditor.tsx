@@ -1,4 +1,4 @@
-import { TRANSLATION_CODES, TRANSLATIONS, type DeckSlide, type TranslationCode, type VerseSlide } from '@setflow/shared';
+import { TRANSLATION_CODES, TRANSLATIONS, type DeckSlide, type TranslationCode, type VerseSlide } from '@shalom/shared';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, ApiError, formatDate, tokenStore, type ServiceDetail } from './api';
@@ -149,7 +149,7 @@ export function SermonEditor() {
       if (!res.ok) throw new ApiError(res.status, data.error ?? 'The upload failed');
       setSermon({ ...sermon, ...data.sermon, title: sermon.title, speaker: sermon.speaker });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Can't reach Setflow. Check your internet connection.");
+      setError(err instanceof ApiError ? err.message : "Can't reach Shalom. Check your internet connection.");
     } finally {
       setBusy(null);
     }

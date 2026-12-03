@@ -25,16 +25,16 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter "@setflow/console..."
+      - run: pnpm install --frozen-lockfile --filter "@shalom/console..."
 
       - name: Set version from tag
         run: node -e "const f='apps/console/package.json';const p=require('./'+f);p.version=process.argv[1];require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')" "${GITHUB_REF_NAME#console-v}"
 
-      - run: pnpm --filter @setflow/console dist
+      - run: pnpm --filter @shalom/console dist
 
       - name: Upload to the update server
         env:
-          API_URL: ${{ secrets.SETFLOW_API_URL }}
+          API_URL: ${{ secrets.SHALOM_API_URL }}
           TOKEN: ${{ secrets.UPDATE_UPLOAD_TOKEN }}
         run: |
           cd apps/console/release
@@ -44,10 +44,10 @@ jobs:
               --data-binary @"$1" "${API_URL%/}/api/updates/$1"
           }
           # latest.yml goes last, so consoles only see the release once the installer is in place.
-          for f in Setflow-Console-Setup-*.exe Setflow-Console-Setup-*.exe.blockmap; do put "$f"; done
+          for f in Shalom-Console-Setup-*.exe Shalom-Console-Setup-*.exe.blockmap; do put "$f"; done
           put latest.yml
 
       - name: Attach the installer to a GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" apps/console/release/Setflow-Console-Setup-*.exe --title "Console ${GITHUB_REF_NAME#console-v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" apps/console/release/Shalom-Console-Setup-*.exe --title "Console ${GITHUB_REF_NAME#console-v}" --generate-notes

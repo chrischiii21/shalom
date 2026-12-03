@@ -1,4 +1,4 @@
-import { ROLES } from '@setflow/shared';
+import { ROLES } from '@shalom/shared';
 import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose';
 import { baseSchemaOptions } from '../lib/schema';
 

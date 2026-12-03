@@ -1,4 +1,4 @@
-import { isTranslationCode, type BibleData, type TranslationCode } from '@setflow/shared';
+import { isTranslationCode, type BibleData, type TranslationCode } from '@shalom/shared';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 

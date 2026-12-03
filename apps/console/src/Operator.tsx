@@ -12,7 +12,7 @@ import {
   type BibleData,
   type BibleRef,
   type TranslationCode,
-} from '@setflow/shared';
+} from '@shalom/shared';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { bridge, type ConsoleBehaviorSettings, type ServiceBundle, type SlideTheme, type Song, type StoreState } from './bridge';
 import { buildOrder, DEFAULT_THEME, SLIDE_PRESETS, SlideView, type LiveState, type OrderItem, type Slide } from './slides';

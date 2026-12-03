@@ -1,9 +1,9 @@
 {
-  "name": "@setflow/server",
+  "name": "@shalom/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Setflow API: auth, churches and roles, songs, services.",
+  "description": "Shalom API: auth, churches and roles, songs, services.",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsup",
@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@setflow/shared": "workspace:*",
+    "@shalom/shared": "workspace:*",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

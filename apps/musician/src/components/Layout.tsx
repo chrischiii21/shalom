@@ -1,4 +1,4 @@
-import { ChurchBadge, Select, selectChurch, ThemeToggle, useAuth } from '@setflow/web';
+import { ChurchBadge, Select, selectChurch, ThemeToggle, useAuth } from '@shalom/web';
 import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router';
 
@@ -54,7 +54,7 @@ export function Layout() {
     { to: '/songs', label: 'Songs', icon: 'music' as const, end: false },
     ...(can('admin') ? [{ to: '/admin', label: 'Church', icon: 'church' as const, end: false }] : []),
   ];
-  const churchName = current?.church.name ?? 'Setflow';
+  const churchName = current?.church.name ?? 'Shalom';
   const portalLabel =
     can('leader') || can('musician') || can('admin')
       ? 'Worship team'

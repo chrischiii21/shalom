@@ -25,7 +25,7 @@ describe.skipIf(skip)('API with database', () => {
       memoryServer = await MongoMemoryServer.create();
       uri = memoryServer.getUri();
     }
-    await mongoose.connect(uri, { dbName: `setflow-test-${Date.now()}` });
+    await mongoose.connect(uri, { dbName: `shalom-test-${Date.now()}` });
     await mongoose.syncIndexes();
   });
 
@@ -304,16 +304,16 @@ describe.skipIf(skip)('API with database', () => {
 
   it('saves a verse sermon, previews slides and refuses uploads it cannot convert', async () => {
     // A stand-in "Bible" with placeholder text: John is book 42.
-    const bibleDir = mkdtempSync(join(tmpdir(), 'setflow-bible-'));
+    const bibleDir = mkdtempSync(join(tmpdir(), 'shalom-bible-'));
     const books = Array.from({ length: 66 }, () => ({ name: '', chapters: [] as string[][] }));
     books[42] = { name: 'John', chapters: [[], [], Array.from({ length: 20 }, (_, v) => `Placeholder 3:${v + 1}`)] };
     writeFileSync(join(bibleDir, 'kjv.json'), JSON.stringify({ translation: 'kjv', books }));
     const pastorApp = createApp({
       ...testConfig,
       BIBLE_DIR: bibleDir,
-      UPLOAD_DIR: mkdtempSync(join(tmpdir(), 'setflow-uploads-')),
-      SOFFICE_PATH: 'setflow-missing-soffice',
-      PDFTOPPM_PATH: 'setflow-missing-pdftoppm',
+      UPLOAD_DIR: mkdtempSync(join(tmpdir(), 'shalom-uploads-')),
+      SOFFICE_PATH: 'shalom-missing-soffice',
+      PDFTOPPM_PATH: 'shalom-missing-pdftoppm',
     });
     const base = `/api/churches/${churchId}/services/${serviceId}/sermon`;
 

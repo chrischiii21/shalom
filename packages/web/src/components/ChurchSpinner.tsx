@@ -1,8 +1,8 @@
 import { useContext } from 'react';
 import { AuthContext } from '../auth';
 
-const LOGO_CACHE_KEY = 'setflow.churchLogo';
-const NAME_CACHE_KEY = 'setflow.churchName';
+const LOGO_CACHE_KEY = 'shalom.churchLogo';
+const NAME_CACHE_KEY = 'shalom.churchName';
 
 /** Animated loading spinner featuring the church's uploaded logo inside a smooth spinning ring. */
 export function ChurchSpinner({
@@ -20,7 +20,7 @@ export function ChurchSpinner({
 }) {
   const auth = useContext(AuthContext);
   const resolvedLogo = logo ?? auth?.current?.church.logoSquareUrl ?? (typeof localStorage !== 'undefined' ? localStorage.getItem(LOGO_CACHE_KEY) : null);
-  const resolvedName = name ?? auth?.current?.church.name ?? (typeof localStorage !== 'undefined' ? localStorage.getItem(NAME_CACHE_KEY) : null) ?? 'Setflow';
+  const resolvedName = name ?? auth?.current?.church.name ?? (typeof localStorage !== 'undefined' ? localStorage.getItem(NAME_CACHE_KEY) : null) ?? 'Shalom';
 
   const dims =
     size === 'sm'

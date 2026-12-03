@@ -1,4 +1,4 @@
-import { chordsOverLyricsToChordPro, defaultFlow, parseChordPro } from '@setflow/shared';
+import { chordsOverLyricsToChordPro, defaultFlow, parseChordPro } from '@shalom/shared';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';

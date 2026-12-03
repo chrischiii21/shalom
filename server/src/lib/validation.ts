@@ -1,4 +1,4 @@
-import { ROLES, isValidKey } from '@setflow/shared';
+import { ROLES, isValidKey } from '@shalom/shared';
 import { z } from 'zod';
 
 export const roleSchema = z.enum(ROLES);

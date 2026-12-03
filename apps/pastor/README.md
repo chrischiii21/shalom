@@ -1,4 +1,4 @@
-# @setflow/pastor
+# @shalom/pastor
 
 React web app for pastors (:5174 in development; Vite proxies `/api` and `/uploads` to the API).
 

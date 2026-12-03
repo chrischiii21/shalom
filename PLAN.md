@@ -1,6 +1,6 @@
-# Setflow MVP Plan
+# Shalom MVP Plan
 
-Exported from the Setflow MVP Plan doc on Dec 2, 2026. The doc is the source of truth; refresh this copy when the plan changes.
+Exported from the Shalom MVP Plan doc on Dec 2, 2026. The doc is the source of truth; refresh this copy when the plan changes.
 
 ## Overview
 
@@ -8,7 +8,7 @@ The MVP gets one real Sunday service running end to end. The worship team submit
 
 **The problem today.** Lineups arrive through chat. Lyrics run in EasyWorship, and Bisaya verses need a separate desktop app because EasyWorship has no Cebuano Bible. Operators retype lyrics and switch apps mid-service.
 
-**The product: Setflow.** Three connected apps share one backend:
+**The product: Shalom.** Three connected apps share one backend:
 
 - **Musician web app**: songs, chords, keys and the weekly lineup, on phones.
 - **Pastor portal**: a web app for uploading a PPT or entering sermon verses.
@@ -176,4 +176,4 @@ The MVP succeeds when the church runs 4 Sundays in a row without EasyWorship or 
 - [ ] What are the specs of the projector laptop (Windows version, RAM)?
 - [ ] Does the church hold a CCLI licence?
 - [ ] Who are the pilot users: worship leader, operator and pastor?
-- [ ] Product name: Setflow (decided). Check the domain and Facebook page name before launch.
+- [ ] Product name: Shalom (decided). Check the domain and Facebook page name before launch.

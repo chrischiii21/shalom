@@ -1,4 +1,4 @@
-import type { Role } from '@setflow/shared';
+import type { Role } from '@shalom/shared';
 import { Router } from 'express';
 import type { Config } from '../config';
 import { badRequest, notFound } from '../lib/errors';

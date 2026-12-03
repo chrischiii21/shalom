@@ -7,7 +7,7 @@ import {
   type DeckSlideLayout,
   type TranslationCode,
   type VerseSlide,
-} from '@setflow/shared';
+} from '@shalom/shared';
 import { api, ApiError, tokenStore } from '../api';
 import { Select } from './Select';
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';

@@ -1,11 +1,11 @@
-import { hasAnyRole, type Role } from '@setflow/shared';
+import { hasAnyRole, type Role } from '@shalom/shared';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, tokenStore, type MembershipSummary, type User } from './api';
 
-export type SetflowAppKind = 'musician' | 'pastor';
+export type ShalomAppKind = 'musician' | 'pastor';
 
 interface AuthState {
-  app: SetflowAppKind;
+  app: ShalomAppKind;
   user: User | null;
   memberships: MembershipSummary[];
   /** The church being worked in. MVP: the first membership, or the one picked last. */
@@ -28,7 +28,7 @@ function isBrightHex(hex: string): boolean {
   return lum > 0.42;
 }
 
-/** Apply a church's brand colour across all dynamic theme tokens, or reset to the Setflow login base. */
+/** Apply a church's brand colour across all dynamic theme tokens, or reset to the Shalom login base. */
 export function applyChurchTheme(brandColor?: string | null) {
   const hex = brandColor && /^#[0-9a-fA-F]{6}$/.test(brandColor.trim()) ? brandColor.trim() : DEFAULT_BRAND_COLOR;
   const fg = isBrightHex(hex) ? '#14171f' : '#ffffff';
@@ -39,12 +39,12 @@ export function applyChurchTheme(brandColor?: string | null) {
   if (meta) meta.setAttribute('content', hex);
 }
 export const AuthContext = createContext<AuthState | null>(null);
-const CHURCH_KEY = 'setflow.church';
-const ME_KEY = 'setflow.me';
-const LOGO_CACHE_KEY = 'setflow.churchLogo';
-const NAME_CACHE_KEY = 'setflow.churchName';
+const CHURCH_KEY = 'shalom.church';
+const ME_KEY = 'shalom.me';
+const LOGO_CACHE_KEY = 'shalom.churchLogo';
+const NAME_CACHE_KEY = 'shalom.churchName';
 
-export function AuthProvider({ app = 'musician', children }: { app?: SetflowAppKind; children: ReactNode }) {
+export function AuthProvider({ app = 'musician', children }: { app?: ShalomAppKind; children: ReactNode }) {
   const cached = JSON.parse(localStorage.getItem(ME_KEY) ?? 'null') as { user: User; memberships: MembershipSummary[] } | null;
   const [user, setUser] = useState<User | null>(tokenStore.get() ? (cached?.user ?? null) : null);
   const [memberships, setMemberships] = useState<MembershipSummary[]>(cached?.memberships ?? []);

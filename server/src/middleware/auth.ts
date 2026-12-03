@@ -1,4 +1,4 @@
-import { hasAnyRole, type Role } from '@setflow/shared';
+import { hasAnyRole, type Role } from '@shalom/shared';
 import type { RequestHandler } from 'express';
 import mongoose from 'mongoose';
 import type { Config } from '../config';

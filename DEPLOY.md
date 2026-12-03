@@ -1,4 +1,4 @@
-# Deploying Setflow
+# Deploying Shalom
 
 | Part | Where | How it updates |
 | --- | --- | --- |
@@ -17,11 +17,11 @@ Do these in order: the web apps need the API URL, and the API needs the web app 
 1. Create a free M0 cluster at cloud.mongodb.com.
 2. Database Access: add a user with a strong password.
 3. Network Access: allow `0.0.0.0/0` (Render has no fixed outbound IP on the starter plan).
-4. Connect → Drivers: copy the connection string and add the database name, e.g. `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/setflow`.
+4. Connect → Drivers: copy the connection string and add the database name, e.g. `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/shalom`.
 
 ### 2. API on Render
 
-1. Render dashboard → New → Blueprint → pick the `setflow` GitHub repo. Render reads `render.yaml`.
+1. Render dashboard → New → Blueprint → pick the `shalom` GitHub repo. Render reads `render.yaml`.
 2. Fill in the variables it asks for:
    - `MONGODB_URI`: the Atlas string from step 1.
    - `UPDATE_UPLOAD_TOKEN`: a long random string, e.g. `openssl rand -hex 32`. Keep it; GitHub needs the same value.
@@ -32,11 +32,11 @@ The starter plan (about $7/month plus $0.25/GB for the disk) is needed for the p
 
 ### 3. Web apps on Cloudflare Pages
 
-Create two Pages projects (Workers & Pages → Create → Pages → Connect to Git → `setflow`), one per app:
+Create two Pages projects (Workers & Pages → Create → Pages → Connect to Git → `shalom`), one per app:
 
 | Setting | Musician | Pastor |
 | --- | --- | --- |
-| Build command | `pnpm --filter @setflow/musician build` | `pnpm --filter @setflow/pastor build` |
+| Build command | `pnpm --filter @shalom/musician build` | `pnpm --filter @shalom/pastor build` |
 | Build output directory | `apps/musician/dist` | `apps/pastor/dist` |
 | Root directory | *(empty)* | *(empty)* |
 
@@ -68,7 +68,7 @@ Custom domains (e.g. `app.yourchurch.org`) can be added in each Pages project an
 
 GitHub repo → Settings → Secrets and variables → Actions → add:
 
-- `SETFLOW_API_URL`: `https://<your-api>.onrender.com`
+- `SHALOM_API_URL`: `https://<your-api>.onrender.com`
 - `UPDATE_UPLOAD_TOKEN`: the same value as on Render
 
 ## Releasing
@@ -82,9 +82,9 @@ git tag console-v0.2.0
 git push origin console-v0.2.0
 ```
 
-The workflow builds `Setflow-Console-Setup-0.2.0.exe`, uploads it to the API, and attaches it to a GitHub release.
+The workflow builds `Shalom-Console-Setup-0.2.0.exe`, uploads it to the API, and attaches it to a GitHub release.
 
-- **First install** on a church laptop: download `https://<your-api>.onrender.com/updates/Setflow-Console-Setup-<version>.exe` (or from the GitHub release) and run it. Log in with the same API URL.
+- **First install** on a church laptop: download `https://<your-api>.onrender.com/updates/Shalom-Console-Setup-<version>.exe` (or from the GitHub release) and run it. Log in with the same API URL.
 - **After that:** the console checks for updates at startup, after login and every 6 hours. It downloads in the background and installs when the app is closed, so a running service is never interrupted. No new setup.exe needed.
 
 The installer is not code-signed, so Windows SmartScreen shows "Windows protected your PC" on the first install: click More info → Run anyway. Updates don't show this.

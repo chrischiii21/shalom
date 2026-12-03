@@ -1,9 +1,9 @@
-# @setflow/musician
+# @shalom/musician
 
 React + Vite + Tailwind PWA for the worship team, used on phones.
 
 - `pnpm dev` at the repo root runs the API (:4000) and this app (:5173). Vite proxies `/api` to the API.
-- For production, build with `VITE_API_URL=https://api.example.org pnpm --filter @setflow/musician build` and serve `dist/` with a fallback to `index.html`.
+- For production, build with `VITE_API_URL=https://api.example.org pnpm --filter @shalom/musician build` and serve `dist/` with a fallback to `index.html`.
 
 What it does:
 

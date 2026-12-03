@@ -6,10 +6,10 @@ import {
   SECTION_HEADER_RE,
   SECTION_INFO,
   type SectionType,
-} from '@setflow/shared';
+} from '@shalom/shared';
 import { useEffect, useMemo, useState, type ClipboardEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api, ArrowIcon, ConfirmButton, ErrorText, Select, Toast, useChurchPath, type Song } from '@setflow/web';
+import { api, ArrowIcon, ConfirmButton, ErrorText, Select, Toast, useChurchPath, type Song } from '@shalom/web';
 import { ChordSheet } from '../components/ChordSheet';
 import { FlowEditor } from '../components/FlowEditor';
 import { KeySelect } from '../components/KeySelect';

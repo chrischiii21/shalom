@@ -3,7 +3,7 @@ import { bridge } from './bridge';
 
 export type ConsoleThemeMode = 'light' | 'dark';
 
-const THEME_KEY = 'setflow.console.theme';
+const THEME_KEY = 'shalom.console.theme';
 
 export function getInitialConsoleTheme(): ConsoleThemeMode {
   if (typeof window === 'undefined') return 'dark';

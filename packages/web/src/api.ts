@@ -1,7 +1,7 @@
-import type { Role } from '@setflow/shared';
+import type { Role } from '@shalom/shared';
 
 const BASE = import.meta.env.VITE_API_URL ?? '';
-const TOKEN_KEY = 'setflow.token';
+const TOKEN_KEY = 'shalom.token';
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -17,7 +17,7 @@ export class ApiError extends Error {
   }
 }
 
-/** Call the Setflow API. Throws ApiError with the server's plain-sentence message. */
+/** Call the Shalom API. Throws ApiError with the server's plain-sentence message. */
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = tokenStore.get();
   let res: Response;
@@ -31,7 +31,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
-    throw new ApiError(0, "Can't reach Setflow. Check your internet connection.");
+    throw new ApiError(0, "Can't reach Shalom. Check your internet connection.");
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));

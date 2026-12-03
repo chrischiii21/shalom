@@ -1,4 +1,4 @@
-import type { BibleData, DeckSlide } from '@setflow/shared';
+import type { BibleData, DeckSlide } from '@shalom/shared';
 import type { LiveState } from './slides';
 
 export interface ApiResult<T> {
@@ -107,8 +107,8 @@ interface Bridge {
 
 declare global {
   interface Window {
-    setflow: Bridge;
+    shalom: Bridge;
   }
 }
 
-export const bridge = window.setflow;
+export const bridge = window.shalom;

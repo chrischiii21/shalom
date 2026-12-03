@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { api, ArrowIcon, ChurchSpinner, ErrorText, useAuth, useChurchPath, useLoad, type ServiceDetail } from '@setflow/web';
+import { api, ArrowIcon, ChurchSpinner, ErrorText, useAuth, useChurchPath, useLoad, type ServiceDetail } from '@shalom/web';
 import { ChordSheet, useViewMode, ViewSwitch } from '../components/ChordSheet';
 
-const CACHE_KEY = 'setflow.lastLineup';
+const CACHE_KEY = 'shalom.lastLineup';
 
 /** The last opened lineup, kept on the phone for practice without signal. */
 export function cachedLineup(): ServiceDetail | null {

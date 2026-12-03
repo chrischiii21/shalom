@@ -1,9 +1,9 @@
 {
-  "name": "@setflow/shared",
+  "name": "@shalom/shared",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Shared Setflow logic: roles, ChordPro parsing, transposition, Nashville numbers and slide building.",
+  "description": "Shared Shalom logic: roles, ChordPro parsing, transposition, Nashville numbers and slide building.",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {

@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router';
-import { ChurchSpinner, JoinPage, LoginPage, RegisterPage, useAuth } from '@setflow/web';
+import { ChurchSpinner, JoinPage, LoginPage, RegisterPage, useAuth } from '@shalom/web';
 import { Layout } from './components/Layout';
 import { AdminPage } from './pages/Admin';
 import { LineupEditor } from './pages/LineupEditor';

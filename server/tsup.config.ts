@@ -7,6 +7,6 @@ export default defineConfig({
   platform: 'node',
   clean: true,
   sourcemap: true,
-  // @setflow/shared ships TypeScript source, so bundle it into the server build.
-  noExternal: ['@setflow/shared'],
+  // @shalom/shared ships TypeScript source, so bundle it into the server build.
+  noExternal: ['@shalom/shared'],
 });

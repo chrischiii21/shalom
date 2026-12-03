@@ -1,4 +1,4 @@
-import type { Role } from '@setflow/shared';
+import type { Role } from '@shalom/shared';
 import { randomBytes } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';

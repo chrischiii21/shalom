@@ -1,8 +1,8 @@
 import { useDeferredValue, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { api, ArrowIcon, ErrorText, Toast, useAuth, useChurchPath, useLoad, type Song } from '@setflow/web';
+import { api, ArrowIcon, ErrorText, Toast, useAuth, useChurchPath, useLoad, type Song } from '@shalom/web';
 
-const SONGS_CACHE_PREFIX = 'setflow.songs.';
+const SONGS_CACHE_PREFIX = 'shalom.songs.';
 
 export function SongsPage() {
   const base = useChurchPath();

@@ -1,5 +1,5 @@
-import { AuthProvider, ThemeProvider } from '@setflow/web';
-import '@setflow/web/styles.css';
+import { AuthProvider, ThemeProvider } from '@shalom/web';
+import '@shalom/web/styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';

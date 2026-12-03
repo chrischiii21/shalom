@@ -1,4 +1,4 @@
-import { formatRef, lookupRef, TRANSLATION_LANGUAGE, verseOfTheDay, type TranslationCode } from '@setflow/shared';
+import { formatRef, lookupRef, TRANSLATION_LANGUAGE, verseOfTheDay, type TranslationCode } from '@shalom/shared';
 import { useEffect, useState } from 'react';
 import { bridge } from './bridge';
 

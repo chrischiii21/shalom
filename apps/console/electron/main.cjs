@@ -1,4 +1,4 @@
-// Setflow console: Electron main process.
+// Shalom console: Electron main process.
 // Keeps everything the service needs on disk (userData/store.json + userData/cache/), so it runs with no internet.
 const { app, BrowserWindow, dialog, ipcMain, net, protocol, screen } = require('electron');
 const { createHash } = require('node:crypto');
@@ -29,7 +29,7 @@ const MIME_TYPES = {
 };
 
 // For tests: a separate profile, and the scripted smoke run in smoke.cjs.
-if (process.env.SETFLOW_USER_DATA) app.setPath('userData', process.env.SETFLOW_USER_DATA);
+if (process.env.SHALOM_USER_DATA) app.setPath('userData', process.env.SHALOM_USER_DATA);
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'sfcache', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
@@ -46,7 +46,7 @@ function writeStore(store) {
   fs.renameSync(tmp, STORE_FILE());
 }
 
-/** Call the Setflow API from the main process (no CORS, and the token never leaves this machine's store). */
+/** Call the Shalom API from the main process (no CORS, and the token never leaves this machine's store). */
 async function api(pathname, init = {}) {
   const store = readStore();
   let res;
@@ -60,7 +60,7 @@ async function api(pathname, init = {}) {
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
-    return { ok: false, status: 0, error: "Can't reach Setflow. You can still run services you've synced." };
+    return { ok: false, status: 0, error: "Can't reach Shalom. You can still run services you've synced." };
   }
   if (res.status === 204) return { ok: true, status: 204, data: null };
   const data = await res.json().catch(() => ({}));
@@ -186,7 +186,7 @@ function serveCachedFile(filePath, request) {
 }
 
 /**
- * Auto-update from the Setflow server this console logs into (<apiUrl>/updates, uploaded by CI).
+ * Auto-update from the Shalom server this console logs into (<apiUrl>/updates, uploaded by CI).
  * Downloads quietly and installs when the app is closed, so a running service is never interrupted.
  * Offline or no update: it fails silently and tries again later.
  */
@@ -220,7 +220,7 @@ function openOutput() {
     frame: false,
     fullscreen: Boolean(external),
     backgroundColor: '#000000',
-    title: 'Setflow output',
+    title: 'Shalom output',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
   });
   outputWindow.setMenu(null);
@@ -348,13 +348,13 @@ app.whenReady().then(() => {
     height: 900,
     minWidth: 1000,
     minHeight: 640,
-    title: 'Setflow',
+    title: 'Shalom',
     backgroundColor: '#07090e',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
   });
   operatorWindow.setMenuBarVisibility(false);
   load(operatorWindow, 'operator');
-  if (process.env.SETFLOW_SMOKE) require('./smoke.cjs')(operatorWindow, () => outputWindow, process.env.SETFLOW_SMOKE);
+  if (process.env.SHALOM_SMOKE) require('./smoke.cjs')(operatorWindow, () => outputWindow, process.env.SHALOM_SMOKE);
   operatorWindow.on('closed', () => {
     operatorWindow = null;
     outputWindow?.close();

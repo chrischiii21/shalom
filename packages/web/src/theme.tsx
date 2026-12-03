@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 
 export type ThemeMode = 'light' | 'dark';
 
-const THEME_KEY = 'setflow.theme';
+const THEME_KEY = 'shalom.theme';
 
 function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';

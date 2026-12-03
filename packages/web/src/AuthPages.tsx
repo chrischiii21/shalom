@@ -1,10 +1,10 @@
-import { ROLE_LABELS, type Role } from '@setflow/shared';
+import { ROLE_LABELS, type Role } from '@shalom/shared';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, type MembershipSummary, type User } from './api';
 import avatarMusician from './assets/avatar-musician.jpg';
 import avatarPastor from './assets/avatar-pastor.jpg';
-import { applyChurchTheme, useAuth, type SetflowAppKind } from './auth';
+import { applyChurchTheme, useAuth, type ShalomAppKind } from './auth';
 import { ErrorText } from './components/ErrorText';
 import { ThemeToggle } from './theme';
 import { useLoad } from './useLoad';
@@ -12,7 +12,7 @@ import { useLoad } from './useLoad';
 type AuthResponse = { token: string; user: User; memberships: MembershipSummary[] };
 
 const APP_COPY: Record<
-  SetflowAppKind,
+  ShalomAppKind,
   {
     avatar: string;
     portalLabel: string;
@@ -40,7 +40,7 @@ const APP_COPY: Record<
   },
 };
 
-function BrandEmblem({ app, logo, name }: { app: SetflowAppKind; logo?: string | null; name?: string | null }) {
+function BrandEmblem({ app, logo, name }: { app: ShalomAppKind; logo?: string | null; name?: string | null }) {
   return (
     <div className="inline-flex items-center justify-center gap-2.5">
       {logo ? (
@@ -65,7 +65,7 @@ function BrandEmblem({ app, logo, name }: { app: SetflowAppKind; logo?: string |
         </span>
       )}
       <div className="text-left">
-        <span className="block text-lg leading-tight font-bold tracking-tight text-ink">{name || 'Setflow'}</span>
+        <span className="block text-lg leading-tight font-bold tracking-tight text-ink">{name || 'Shalom'}</span>
         <span className="block font-mono text-[10px] font-medium tracking-wider text-faint uppercase">
           {APP_COPY[app].portalLabel}
         </span>
@@ -115,8 +115,8 @@ function AuthShell({
 }) {
   const { app } = useAuth();
   const meta = APP_COPY[app];
-  const cachedLogo = logo ?? localStorage.getItem('setflow.churchLogo');
-  const cachedChurch = churchName ?? localStorage.getItem('setflow.churchName');
+  const cachedLogo = logo ?? localStorage.getItem('shalom.churchLogo');
+  const cachedChurch = churchName ?? localStorage.getItem('shalom.churchName');
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center p-3 sm:p-6 lg:p-10">
@@ -444,7 +444,7 @@ export function JoinPage() {
       heroHighlight={church.name}
       heroBody={
         isOperatorOnly
-          ? 'Create your booth account, then sign in inside the Setflow Projector Console desktop app on Sunday.'
+          ? 'Create your booth account, then sign in inside the Shalom Projector Console desktop app on Sunday.'
           : isPastorOnly
             ? 'Accept your invite to open the Pastor Portal and build Sunday sermon slide decks.'
             : 'Accept your invite to view upcoming Sunday lineups, song keys, and sanctuary schedules.'
@@ -455,7 +455,7 @@ export function JoinPage() {
           <div className="rounded-2xl border border-ready/25 bg-ready-soft p-4 text-sm">
             <p className="font-semibold text-ready">Account ready for {church.name}</p>
             <p className="mt-1 text-xs leading-relaxed text-ink">
-              Open the <strong>Setflow Projector Console</strong> desktop app on the booth laptop and sign in with{' '}
+              Open the <strong>Shalom Projector Console</strong> desktop app on the booth laptop and sign in with{' '}
               <span className="font-mono font-semibold">{operatorJoinedEmail}</span>.
             </p>
           </div>

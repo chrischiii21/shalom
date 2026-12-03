@@ -1,4 +1,4 @@
-import { api, ArrowIcon, ChurchBadge, ChurchSpinner, ErrorText, formatDate, JoinPage, LoginPage, RegisterPage, SermonEditor, ThemeToggle, useAuth, useChurchPath, useLoad, VerseOfTheDay, type Service } from '@setflow/web';
+import { api, ArrowIcon, ChurchBadge, ChurchSpinner, ErrorText, formatDate, JoinPage, LoginPage, RegisterPage, SermonEditor, ThemeToggle, useAuth, useChurchPath, useLoad, VerseOfTheDay, type Service } from '@shalom/web';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router';
 
