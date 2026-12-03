@@ -38,8 +38,9 @@ jobs:
           TOKEN: ${{ secrets.UPDATE_UPLOAD_TOKEN }}
         run: |
           cd apps/console/release
+          # Retries ride out a Render redeploy (502 for ~30 s) during a release.
           put() {
-            curl --fail-with-body -sS -X PUT \
+            curl --fail-with-body -sS --retry 5 --retry-all-errors --retry-delay 20 -X PUT \
               -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" \
               --data-binary @"$1" "${API_URL%/}/api/updates/$1"
           }

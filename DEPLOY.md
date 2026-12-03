@@ -11,14 +11,14 @@
 ## Setup checklist
 
 - [x] 1. MongoDB Atlas
-- [x] 2. API on Render (`https://shalom-api.onrender.com/api/health` returns `{"ok":true,...}`)
+- [x] 2. API on Render (`https://setflow-api-0c66.onrender.com/api/health` returns `{"ok":true,...}`)
 - [x] 3. Web apps on Cloudflare Workers
 - [x] 4. Point Render at the web apps
 - [x] 5. GitHub secrets for console releases
 - [ ] 6. First console release and install
-- [ ] 7. Clean up the old `setflow-api` service on Render
+- [ ] 7. Delete any extra `shalom-api` service on Render (the live API is `setflow-api`)
 
-The URLs below assume the default names (`shalom-api`, `shalom-musician`, `shalom-pastor`). If Render or Cloudflare gave you a different URL (e.g. with a suffix), use yours everywhere instead.
+The live API is the Render service `setflow-api` at `https://setflow-api-0c66.onrender.com` (the service name stays `setflow-api` in `render.yaml`; users never see it). Web app URLs below assume `shalom-musician` and `shalom-pastor`; if Cloudflare gave you a different URL, use yours everywhere instead.
 
 ## One-time setup
 
@@ -42,14 +42,14 @@ Do these in order: the web apps need the API URL, and the API needs the web app 
    ```
    openssl rand -hex 32
    ```
-2. dashboard.render.com → sign in with GitHub → **New +** → **Blueprint** → pick the repo. Render reads `render.yaml` and creates `shalom-api`.
+2. dashboard.render.com → sign in with GitHub → **New +** → **Blueprint** → pick the repo. Render reads `render.yaml` and creates `setflow-api`.
 3. Fill in the variables it asks for:
    - `MONGODB_URI`: the string from step 1
    - `UPDATE_UPLOAD_TOKEN`: the token from 2.1
    - `CORS_ORIGINS`: `*` for now
    - `APP_URL`: `https://shalom-musician.<subdomain>.workers.dev`
    - `PASTOR_APP_URL`: `https://shalom-pastor.<subdomain>.workers.dev`
-4. **Apply**, wait for **Live**, then open `https://shalom-api.onrender.com/api/health`. It should return `{"ok":true,"service":"shalom-api"}`.
+4. **Apply**, wait for **Live**, then open `https://setflow-api-0c66.onrender.com/api/health`. It should return `{"ok":true,"service":"shalom-api"}`.
 
 The starter plan (about $7/month plus $0.25/GB for the disk) is needed for the persistent disk at `/data`, which keeps sermon uploads and console updates across deploys.
 
@@ -74,7 +74,7 @@ Each app is a static Worker configured by its `wrangler.jsonc` (`apps/musician`,
    PNPM_VERSION=10.28.0
    ELECTRON_SKIP_BINARY_DOWNLOAD=1
    MONGOMS_DISABLE_POSTINSTALL=1
-   VITE_API_URL=https://shalom-api.onrender.com
+   VITE_API_URL=https://setflow-api-0c66.onrender.com
    VITE_MUSICIAN_URL=https://shalom-musician.<subdomain>.workers.dev
    VITE_PASTOR_URL=https://shalom-pastor.<subdomain>.workers.dev
    ```
@@ -83,7 +83,7 @@ Each app is a static Worker configured by its `wrangler.jsonc` (`apps/musician`,
 
 ### 4. Point Render at the web apps
 
-1. Render → **shalom-api** → **Environment** → **Edit**:
+1. Render → **setflow-api** → **Environment** → **Edit**:
    ```
    CORS_ORIGINS=https://shalom-musician.<subdomain>.workers.dev,https://shalom-pastor.<subdomain>.workers.dev
    APP_URL=https://shalom-musician.<subdomain>.workers.dev
@@ -99,7 +99,7 @@ Custom domains (e.g. `app.yourchurch.org`) can be added in each Worker and in Re
 
 GitHub repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, twice:
 
-- `SHALOM_API_URL`: `https://shalom-api.onrender.com`
+- `SHALOM_API_URL`: `https://setflow-api-0c66.onrender.com`
 - `UPDATE_UPLOAD_TOKEN`: the same token as on Render
 
 ### 6. First console release and install
@@ -110,12 +110,14 @@ GitHub repo → **Settings** → **Secrets and variables** → **Actions** → *
    git push origin console-v0.1.0
    ```
 2. GitHub → **Actions** → wait for **Console release** to go green (about 10 minutes).
-3. On the church laptop, download `https://shalom-api.onrender.com/updates/Shalom-Console-Setup-0.1.0.exe` (or from the GitHub release) and run it. SmartScreen warns because the installer isn't code-signed: **More info** → **Run anyway**.
-4. On the console login screen, set the server to `https://shalom-api.onrender.com` and log in.
+3. On the church laptop, download `https://setflow-api-0c66.onrender.com/updates/Shalom-Console-Setup-0.1.0.exe` (or from the GitHub release) and run it. SmartScreen warns because the installer isn't code-signed: **More info** → **Run anyway**.
+4. On the console login screen, set the server to `https://setflow-api-0c66.onrender.com` and log in.
 
 ### 7. Clean up
 
-Render → **setflow-api** (the service from before the rebrand) → **Settings** → **Delete Web Service**. Its disk is deleted with it. Optionally rename the blueprint to `shalom` under its **Settings**.
+**Keep `setflow-api`: it is the live API.** If the Render dashboard also lists a `shalom-api` service (created by a blueprint sync during the rebrand), open it → **Settings** → **Delete Web Service**. Its disk is deleted with it.
+
+Also check **setflow-api** → **Settings** → **Disk**: a disk must be mounted at `/data` (paid instance type). Without it, every deploy wipes sermon uploads and console updates.
 
 ## Releasing
 
