@@ -1,9 +1,17 @@
+import { ROLE_LABELS } from '@shalom/shared';
 import { ChurchBadge, Select, selectChurch, ThemeToggle, useAuth, WhatsNew } from '@shalom/web';
 import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router';
 
 /** Small stroke icons (24×24 viewBox), drawn in the current text colour. */
 const ICONS: Record<string, ReactNode> = {
+  home: (
+    <>
+      <path d="M3.5 10.5 12 3.5l8.5 7" />
+      <path d="M5.5 9v11h13V9M10 20v-5.5h4V20" />
+    </>
+  ),
+  chat: <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z" />,
   plus: <path d="M12 5v14M5 12h14" />,
   users: (
     <>
@@ -50,19 +58,15 @@ export function Icon({ name, className = 'size-6' }: { name: keyof typeof ICONS;
 export function Layout() {
   const { current, memberships, can, signOut, user } = useAuth();
   const tabs = [
-    { to: '/', label: 'Services', icon: 'calendar' as const, end: true },
+    { to: '/', label: 'Home', icon: 'home' as const, end: true },
+    { to: '/services', label: 'Services', icon: 'calendar' as const, end: false },
     { to: '/songs', label: 'Songs', icon: 'music' as const, end: false },
+    { to: '/team', label: 'Team', icon: 'chat' as const, end: false },
     ...(can('admin') ? [{ to: '/admin', label: 'Church', icon: 'church' as const, end: false }] : []),
   ];
   const churchName = current?.church.name ?? 'Shalom';
-  const portalLabel =
-    can('leader') || can('musician') || can('admin')
-      ? 'Worship team'
-      : can('pastor')
-        ? 'Pastor access'
-        : can('operator')
-          ? 'Projector operator'
-          : 'Church team';
+  // Every role this person holds here, so someone with several sees all of them.
+  const portalLabel = current?.roles.map((r) => ROLE_LABELS[r]).join(' · ') || 'Church team';
   const churchPicker =
     memberships.length > 1 ? (
       <Select
@@ -78,15 +82,15 @@ export function Layout() {
   const initials = (user?.name ?? '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      {/* Desktop: clean studio card sidebar matching login & dashboard aesthetic */}
-      <aside className="sticky top-0 hidden h-dvh p-4 lg:flex">
-        <div className="glass-strong flex w-full flex-col rounded-[28px] px-4 py-5">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      {/* Desktop: a full-height panel along the edge, like the console's side panel */}
+      <aside className="deck sticky top-0 hidden h-dvh border-y-0 border-l-0 lg:flex">
+        <div className="flex w-full flex-col px-3 py-4">
           <div className="flex items-center gap-3 rounded-2xl px-2 py-1">
             <ChurchBadge name={churchName} logo={current?.church.logoSquareUrl} className="size-10 rounded-full" />
             <div className="min-w-0 flex-1">
               {churchPicker}
-              <p className="font-mono text-[10px] tracking-wider text-faint uppercase">{portalLabel}</p>
+              <p className="truncate text-xs text-muted" title={portalLabel}>{portalLabel}</p>
             </div>
           </div>
 
@@ -97,18 +101,18 @@ export function Layout() {
                 to={tab.to}
                 end={tab.end}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition ${
+                  `flex items-center gap-3 rounded-lg border px-2.5 py-2 text-sm font-semibold transition ${
                     isActive
-                      ? 'bg-accent-soft text-accent-ink'
-                      : 'text-muted hover:bg-subtle hover:text-ink'
+                      ? 'key border-ink text-ink'
+                      : 'border-transparent text-muted hover:bg-key hover:text-ink'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
                     <span
-                      className={`flex size-8 items-center justify-center rounded-xl transition ${
-                        isActive ? 'bg-accent text-white shadow-xs' : 'bg-subtle text-muted'
+                      className={`flex size-7 items-center justify-center rounded-md transition ${
+                        isActive ? 'bg-ink text-deck' : 'text-muted'
                       }`}
                     >
                       <Icon name={tab.icon} className="size-4" />
@@ -122,7 +126,7 @@ export function Layout() {
 
           <div className="mt-auto space-y-3 border-t border-line pt-4">
             <ThemeToggle segmented />
-            <div className="flex items-center gap-3 rounded-2xl bg-subtle px-3 py-2.5">
+            <div className="key flex items-center gap-3 rounded-lg px-3 py-2">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-white shadow-xs">
                 {initials}
               </span>
@@ -147,7 +151,7 @@ export function Layout() {
 
       <div className="relative flex min-h-dvh flex-col">
         {/* Phone: frosted header */}
-        <header className="glass-strong sticky top-0 z-20 rounded-none border-x-0 border-t-0 lg:hidden">
+        <header className="deck sticky top-0 z-20 border-x-0 border-t-0 lg:hidden">
           <div className="flex items-center gap-3 px-4 py-2.5">
             <ChurchBadge name={churchName} logo={current?.church.logoSquareUrl} />
             <div className="min-w-0 flex-1">{churchPicker}</div>
@@ -164,26 +168,26 @@ export function Layout() {
           </div>
         </header>
 
-        <main className="relative w-full max-w-[92rem] flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-12">
+        <main className="relative w-full max-w-[92rem] flex-1 px-3 pt-4 pb-24 sm:px-5 lg:px-6 lg:pt-6 lg:pb-10">
           <WhatsNew />
           <Outlet />
           <p className="mt-12 text-center font-mono text-[11px] text-faint">Shalom {import.meta.env.VITE_APP_VERSION}</p>
         </main>
       </div>
 
-      {/* Phone: floating frosted bottom dock */}
-      <nav aria-label="Main" className="glass-strong fixed inset-x-3 bottom-3 z-20 rounded-2xl pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {/* Phone: a bar along the bottom, like the console's status bar */}
+      <nav aria-label="Main" className="deck fixed inset-x-0 bottom-0 z-20 border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="mx-auto flex max-w-3xl px-2">
           {tabs.map((tab) => (
             <NavLink
               key={tab.to}
               to={tab.to}
               end={tab.end}
-              className={({ isActive }) => `group flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${isActive ? 'text-accent-ink' : 'text-muted'}`}
+              className={({ isActive }) => `group flex flex-1 flex-col items-center gap-0.5 border-t-2 py-1.5 text-[11px] font-semibold ${isActive ? 'border-ink text-ink' : 'border-transparent text-muted'}`}
             >
               {({ isActive }) => (
                 <>
-                  <span className={`flex h-8 w-14 items-center justify-center rounded-full transition ${isActive ? 'bg-accent-soft' : 'group-hover:bg-subtle'}`}>
+                  <span className={`flex h-7 w-12 items-center justify-center rounded-md transition ${isActive ? 'bg-key' : ''}`}>
                     <Icon name={tab.icon} className="size-[22px]" />
                   </span>
                   {tab.label}

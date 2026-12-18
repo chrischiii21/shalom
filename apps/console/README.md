@@ -9,8 +9,12 @@ Electron + React desktop app for the projector operator (Windows first).
 How it works:
 
 - Log in once. Pick a service and **Sync**: the service, lineup, songs, sermon, announcements, church theme and every image are saved on the laptop (`%APPDATA%/@shalom/console/store.json` and `cache/`). From then on it runs with no internet.
-- Top: **Preview** (green) and **Live** (red) monitors with the controls between them: Next/Take, Cut or Fade, Black, Clear text, Logo.
-- Bottom: service order (drag to reorder; saved to the server when online), slide thumbnails, and Bible, announcements and theme panels.
+- Layout follows a video switcher, in light or dark (toggle in the header):
+  - Left: Songs, Bible, Slides (announcements) and Settings panels.
+  - Top: **Preview** (green) and **Live** (red) monitors with the switcher between them: clock, service timer (starts when the first slide goes live), Take/Next, Prev/Next, Cut or Fade, Black, Clear text, Logo.
+  - Middle: the running order as tiles showing each entry's first slide, with a red bar on the live entry and a green bar on the one in Preview. Drag tiles to reorder (saved to the server when online).
+  - Bottom: the selected entry's slides, then a status bar (online or offline, last sync, projector output, shortcuts).
+- **Backgrounds per entry:** each song, the sermon and the announcements can have their own background (a preset, or an image or video imported in Studio Settings) from the button beside its heading. Font, size and layout stay service-wide. Song backgrounds are keyed by song, so a song keeps its background in every service; they're saved on this laptop only.
 - Easy mode (default): click a slide to put it live; Preview shows what comes next. Tick **Preview first, then take** to click into Preview and press Enter to take it live. Double-click always goes live.
 - Keys: ←/→ (or ↑/↓, Space, PageUp/PageDown) move through slides and roll into the next item; Enter next/take; B black; C clear text; L logo.
 - **Open output** puts a borderless full-screen window on the second display (a 960×540 window when there's only one screen).

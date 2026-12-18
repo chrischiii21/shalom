@@ -113,6 +113,19 @@ export interface Service {
   status: string;
   lineup?: { status: string; songCount: number } | null;
   sermon?: { status: 'draft' | 'submitted'; mode: string; hasContent: boolean } | null;
+  /** When the projector console last downloaded this service. */
+  syncedAt?: string | null;
+}
+
+/** A post on the church's team feed. */
+export interface Post {
+  id: string;
+  author: { id: string; name: string };
+  body: string;
+  createdAt: string;
+  likeCount: number;
+  liked: boolean;
+  comments: { author: { id: string; name: string }; body: string; createdAt: string }[];
 }
 
 export interface ServiceDetail {

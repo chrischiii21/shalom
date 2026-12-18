@@ -22,6 +22,17 @@ export type Slide =
 export interface SlideGroup {
   heading: string;
   slides: Slide[];
+  /** Which entry's background these slides use: `song:<id>`, `sermon` or `announcements`. */
+  themeKey?: string;
+}
+
+/** A background chosen for one entry (a song, the sermon or the announcements), saved on this laptop. */
+export type EntryThemes = Record<string, Partial<SlideTheme>>;
+
+/** The service-wide look with an entry's own background on top, if it has one. */
+export function themeForEntry(theme: SlideTheme, entryThemes: EntryThemes, key: string | undefined): SlideTheme {
+  const own = key ? entryThemes[key] : undefined;
+  return own ? { ...theme, ...own } : theme;
 }
 
 /** One entry of the running order, with its slides. */
@@ -222,7 +233,7 @@ function sermonGroups(bundle: ServiceBundle, bibles: BibleData[]): SlideGroup[] 
         deckGroupSlides.push({ kind: 'deck', slide: s });
       }
     }
-    return [{ heading: sermon.title || 'Presentation', slides: deckGroupSlides }];
+    return [{ heading: sermon.title || 'Presentation', slides: deckGroupSlides, themeKey: 'sermon' }];
   }
 
   if (sermon.title) groups.push({ heading: 'Title', slides: [{ kind: 'text', title: sermon.title, body: sermon.speaker }] });
@@ -243,7 +254,7 @@ function sermonGroups(bundle: ServiceBundle, bibles: BibleData[]): SlideGroup[] 
   if (sermon.mainPoints.length) {
     groups.push({ heading: 'Main points', slides: sermon.mainPoints.map((point) => ({ kind: 'text', body: point })) });
   }
-  return groups;
+  return groups.map((group) => ({ ...group, themeKey: 'sermon' }));
 }
 
 /** Slides for one song in its default flow, with the CCLI line on the first slide. */
@@ -256,7 +267,7 @@ function songGroup(song: Song, flow: string[] | undefined, ccliLicense?: string)
     lines: s.lines,
     ...(i === 0 && ccli ? { footer: `${song.title}${song.artist ? ` · ${song.artist}` : ''} · ${ccli}` } : {}),
   }));
-  return { heading: song.title, slides };
+  return { heading: song.title, slides, themeKey: `song:${song.id}` };
 }
 
 /** The running order with every item's slides, ready to click through. */
@@ -271,7 +282,13 @@ export function buildOrder(bundle: ServiceBundle, bibles: BibleData[], library: 
     return {
       ...item,
       title: 'Announcements',
-      groups: [{ heading: 'Announcements', slides: (bundle.announcement?.slides ?? []).map((s) => ({ kind: 'text' as const, ...s })) }],
+      groups: [
+        {
+          heading: 'Announcements',
+          slides: (bundle.announcement?.slides ?? []).map((s) => ({ kind: 'text' as const, ...s })),
+          themeKey: 'announcements',
+        },
+      ],
     };
   });
 }

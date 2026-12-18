@@ -362,12 +362,46 @@ describe.skipIf(skip)('API with database', () => {
     expect(denied.status).toBe(403);
   });
 
+  it('runs a team feed with likes, comments and author-only deletes', async () => {
+    const posts = `/api/churches/${churchId}/posts`;
+    const empty = await request(app).post(posts).set(auth(musicianToken)).send({ body: '   ' });
+    expect(empty.status).toBe(400);
+
+    const created = await request(app).post(posts).set(auth(musicianToken)).send({ body: 'Practice at 6 on Saturday' });
+    expect(created.status).toBe(201);
+    expect(created.body.post).toMatchObject({ author: { id: musicianId, name: 'Bea' }, likeCount: 0, liked: false, comments: [] });
+    const postId = created.body.post.id;
+
+    const liked = await request(app).post(`${posts}/${postId}/like`).set(auth(adminToken));
+    expect(liked.body.post).toMatchObject({ likeCount: 1, liked: true });
+    const unliked = await request(app).post(`${posts}/${postId}/like`).set(auth(adminToken));
+    expect(unliked.body.post).toMatchObject({ likeCount: 0, liked: false });
+
+    const commented = await request(app).post(`${posts}/${postId}/comments`).set(auth(adminToken)).send({ body: 'See you there' });
+    expect(commented.status).toBe(201);
+    expect(commented.body.post.comments).toMatchObject([{ author: { id: adminId, name: 'Carlo' }, body: 'See you there' }]);
+
+    const adminPost = await request(app).post(posts).set(auth(adminToken)).send({ body: 'Welcome, team' });
+    const list = await request(app).get(posts).set(auth(musicianToken));
+    expect(list.status).toBe(200);
+    expect(list.body.posts.map((p: { body: string }) => p.body)).toEqual(['Welcome, team', 'Practice at 6 on Saturday']);
+
+    const notMine = await request(app).delete(`${posts}/${adminPost.body.post.id}`).set(auth(musicianToken));
+    expect(notMine.status).toBe(403);
+    const byAdmin = await request(app).delete(`${posts}/${postId}`).set(auth(adminToken));
+    expect(byAdmin.status).toBe(204);
+    const missing = await request(app).post(`${posts}/${postId}/like`).set(auth(musicianToken));
+    expect(missing.status).toBe(404);
+  });
+
   it('hides a church from people who are not members', async () => {
     const outsider = await request(app)
       .post('/api/auth/register')
       .send({ name: 'Dan', email: 'dan@example.com', password: 'longenough', churchName: 'Other Church' });
     const res = await request(app).get(`/api/churches/${churchId}/songs`).set(auth(outsider.body.token));
     expect(res.status).toBe(404);
+    const feed = await request(app).get(`/api/churches/${churchId}/posts`).set(auth(outsider.body.token));
+    expect(feed.status).toBe(404);
   });
 
   it('never leaves a church without an admin', async () => {

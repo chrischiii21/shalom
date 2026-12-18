@@ -24,11 +24,11 @@ const APP_COPY: Record<
 > = {
   musician: {
     avatar: avatarMusician,
-    portalLabel: 'Worship & Musicians',
+    portalLabel: 'Church team',
     heroPrefix: 'Simplify worship',
     heroHighlight: 'with your team.',
-    heroBody: 'Coordinate Sunday lineups, transposed chord charts, and rehearsal notes in one shared space.',
-    subtitle: 'Please login to your worship account',
+    heroBody: 'Lineups, chord charts, sermons and team news for everyone who serves on Sunday, in one place.',
+    subtitle: 'Log in to your church team account',
   },
   pastor: {
     avatar: avatarPastor,
@@ -56,10 +56,10 @@ function BrandEmblem({ app, logo, name }: { app: ShalomAppKind; logo?: string | 
               <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" />
             </svg>
           ) : (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round" className="size-5">
-              <path d="M9 17V6.5l10-2V15" />
-              <circle cx="6.5" cy="17.5" r="2.5" />
-              <circle cx="16.5" cy="15.5" r="2.5" />
+            <svg viewBox="86 98 354 298" fill="currentColor" className="size-7">
+              <path d="M216 270C176 226 136 178 104 136c40 20 80 54 118 100Z" opacity="0.72" />
+              <path d="M384 194c-14-6-22-20-42-26-32-10-60 12-80 50-24-50-70-94-124-110 18 50 42 106 68 152-38 32-80 64-114 90 34 8 76-4 110-24-16 24-36 46-60 62 74 2 154-48 186-122 12-28 20-50 38-58 8-4 16-8 18-14Z" />
+              <path d="M386 178c8-26 32-38 48-34-6 22-28 36-48 34Z" opacity="0.82" />
             </svg>
           )}
         </span>
@@ -102,6 +102,7 @@ function AuthShell({
   heroHighlight,
   heroPrefix,
   heroBody,
+  remembered = true,
   children,
 }: {
   title: string;
@@ -111,12 +112,14 @@ function AuthShell({
   heroHighlight?: string;
   heroPrefix?: string;
   heroBody?: string;
+  /** Show the church this browser last signed into. Off when setting up a new church. */
+  remembered?: boolean;
   children: ReactNode;
 }) {
   const { app } = useAuth();
   const meta = APP_COPY[app];
-  const cachedLogo = logo ?? localStorage.getItem('shalom.churchLogo');
-  const cachedChurch = churchName ?? localStorage.getItem('shalom.churchName');
+  const cachedLogo = logo ?? (remembered ? localStorage.getItem('shalom.churchLogo') : null);
+  const cachedChurch = churchName ?? (remembered ? localStorage.getItem('shalom.churchName') : null);
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center p-3 sm:p-6 lg:p-10">
@@ -133,6 +136,14 @@ function AuthShell({
             className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-white/15 blur-2xl"
           />
           <div className="relative min-w-0 flex-1 space-y-2 pb-4 sm:space-y-3 sm:pb-6 lg:flex-none lg:pb-0">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/16 px-2.5 py-1 text-xs font-semibold tracking-tight text-white ring-1 ring-white/20">
+              <svg viewBox="86 98 354 298" fill="currentColor" className="size-4.5" aria-hidden="true">
+                <path d="M216 270C176 226 136 178 104 136c40 20 80 54 118 100Z" opacity="0.72" />
+                <path d="M384 194c-14-6-22-20-42-26-32-10-60 12-80 50-24-50-70-94-124-110 18 50 42 106 68 152-38 32-80 64-114 90 34 8 76-4 110-24-16 24-36 46-60 62 74 2 154-48 186-122 12-28 20-50 38-58 8-4 16-8 18-14Z" />
+                <path d="M386 178c8-26 32-38 48-34-6 22-28 36-48 34Z" opacity="0.82" />
+              </svg>
+              <span>Shalom</span>
+            </div>
             <h2 className="text-[1.18rem] leading-[1.16] font-bold tracking-[-0.03em] text-white sm:text-2xl lg:text-[2rem] xl:text-[2.15rem]">
               {heroPrefix ?? meta.heroPrefix}
               <br />
@@ -328,6 +339,7 @@ export function RegisterPage() {
   );
   return (
     <AuthShell
+      remembered={false}
       title="Set up your church"
       subtitle="Create your team workspace"
       heroPrefix="Unite your team in"
@@ -427,20 +439,7 @@ export function JoinPage() {
       </AuthShell>
     );
   }
-  const isPastorOnly = roles.includes('pastor') && !roles.some((r) => r === 'admin' || r === 'leader' || r === 'musician');
-  const pastorUrl =
-    import.meta.env.VITE_PASTOR_URL ||
-    (typeof window !== 'undefined' && window.location.port === '5173'
-      ? `${window.location.protocol}//${window.location.hostname}:5174`
-      : '');
-
-  const finishJoin = () => {
-    if (app === 'musician' && isPastorOnly && pastorUrl) {
-      window.location.href = pastorUrl;
-      return;
-    }
-    navigate('/', { replace: true });
-  };
+  const finishJoin = () => navigate('/', { replace: true });
 
   const onCreateAndJoin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -468,11 +467,7 @@ export function JoinPage() {
       churchName={church.name}
       heroPrefix="Welcome to"
       heroHighlight={church.name}
-      heroBody={
-        isPastorOnly
-            ? 'Accept your invite to open the Pastor Portal and build Sunday sermon slide decks.'
-            : 'Accept your invite to view upcoming Sunday lineups, song keys, and sanctuary schedules.'
-      }
+      heroBody="Accept your invite to see what's planned for Sunday and what's yours to do."
     >
       {!usable ? (
         <ErrorText error="This invite link has expired or is no longer valid. Ask your admin for a new one." />

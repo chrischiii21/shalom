@@ -52,7 +52,7 @@ export function ServicePage() {
           You&apos;re offline. Showing the copy saved on this phone.
         </p>
       )}
-      <Link to="/" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink hover:underline">
+      <Link to="/services" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink hover:underline">
         <ArrowIcon dir="left" className="size-4 transition-transform group-hover:-translate-x-0.5" />
         <span>Services</span>
       </Link>
@@ -98,10 +98,19 @@ export function ServicePage() {
               )}
             </div>
           </div>
-          {can('leader') && !data.offline && (
-            <Link to={`/services/${service.id}/edit`} className="btn-ghost">
-              Edit lineup
-            </Link>
+          {!data.offline && (can('leader') || can('pastor')) && (
+            <div className="flex flex-wrap gap-2">
+              {can('leader') && (
+                <Link to={`/services/${service.id}/edit`} className="btn-ghost">
+                  Edit lineup
+                </Link>
+              )}
+              {can('pastor') && (
+                <Link to={`/services/${service.id}/sermon`} className="btn-ghost">
+                  Sermon
+                </Link>
+              )}
+            </div>
           )}
         </div>
         {lineup?.notes && (

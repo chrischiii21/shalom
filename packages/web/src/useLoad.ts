@@ -13,3 +13,26 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
   useEffect(reload, [reload]);
   return { data, error, reload, setData };
 }
+
+/**
+ * Like useLoad, but keeps the data fresh: it fetches again when the tab comes back into view
+ * and every `everyMs` while it's visible, so changes made on other phones show up without a reload.
+ */
+export function useLiveLoad<T>(load: () => Promise<T>, deps: unknown[], everyMs = 60_000) {
+  const state = useLoad(load, deps);
+  const { reload } = state;
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') reload();
+    };
+    const timer = setInterval(refresh, everyMs);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [reload, everyMs]);
+  return state;
+}

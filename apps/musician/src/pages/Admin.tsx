@@ -61,15 +61,15 @@ function RoleChecks({
         return (
           <label
             key={role}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition select-none ${
-              active ? 'border-accent/45 bg-accent-soft text-accent-ink shadow-2xs' : 'glass-strong text-muted hover:text-ink'
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition select-none ${
+              active ? 'border-ink bg-key text-ink' : 'border-deck-line bg-key text-muted hover:text-ink'
             }`}
           >
             <input type="checkbox" name={name} value={role} checked={active} onChange={() => toggle(role)} className="sr-only" />
             <span
               aria-hidden="true"
               className={`flex size-3.5 items-center justify-center rounded border transition ${
-                active ? 'border-accent bg-accent text-white' : 'border-line-strong bg-subtle'
+                active ? 'border-ink bg-ink text-deck' : 'border-line-strong'
               }`}
             >
               {active && (
@@ -83,6 +83,127 @@ function RoleChecks({
         );
       })}
     </fieldset>
+  );
+}
+
+/** What each role opens, and where. Mirrors the server's requireRole checks; admins pass every one. */
+const ROLE_ACCESS: Record<Role, { where: 'Web app' | 'Console' | 'Web app and console'; can: string }> = {
+  admin: { where: 'Web app and console', can: 'Everything, plus church settings, members and invites' },
+  leader: { where: 'Web app', can: 'Plan services, build and submit lineups, edit songs' },
+  musician: { where: 'Web app', can: 'Open lineups, chords and keys' },
+  pastor: { where: 'Web app', can: 'Plan services, add and submit sermons' },
+  operator: { where: 'Console', can: 'Sync and run services, announcements, running order' },
+};
+
+/** People against roles: who can do what, changed with one click. */
+function AccessGrid({
+  members,
+  me,
+  onChange,
+  onRemove,
+}: {
+  members: MemberRow[];
+  me?: string;
+  onChange: (userId: string, roles: Role[]) => void;
+  onRemove: (user: User) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5" aria-label="What each role can do">
+        {ROLES.map((role) => (
+          <li key={role} className="key rounded-md px-3 py-2">
+            <p className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-ink">{ROLE_LABELS[role]}</span>
+              <span className="text-[11px] text-muted">{ROLE_ACCESS[role].where}</span>
+            </p>
+            <p className="mt-0.5 text-xs text-muted">{ROLE_ACCESS[role].can}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="key overflow-x-auto rounded-md">
+        <table className="w-full min-w-[44rem] border-collapse text-sm">
+          <caption className="sr-only">Members and their roles</caption>
+          <thead>
+            <tr className="border-b border-deck-line text-left text-xs text-muted">
+              <th scope="col" className="sticky left-0 bg-key px-3 py-2 font-semibold">Member</th>
+              {ROLES.map((role) => (
+                <th key={role} scope="col" className="px-2 py-2 text-center font-semibold">
+                  {ROLE_LABELS[role]}
+                </th>
+              ))}
+              <th scope="col" className="px-3 py-2 font-semibold">Last login</th>
+              <th scope="col" className="px-3 py-2">
+                <span className="sr-only">Remove</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {members.map(({ user, roles }) => {
+              const isAdmin = roles.includes('admin');
+              return (
+                <tr key={user.id} className="border-b border-deck-line last:border-b-0">
+                  <th scope="row" className="sticky left-0 bg-key px-3 py-2 text-left font-normal">
+                    <span className="block truncate font-semibold text-ink">
+                      {user.name}
+                      {user.id === me && <span className="ml-1.5 text-xs font-normal text-muted">(you)</span>}
+                    </span>
+                    <span className="block truncate text-xs text-muted">{user.email}</span>
+                  </th>
+                  {ROLES.map((role) => {
+                    const on = roles.includes(role);
+                    const viaAdmin = !on && isAdmin;
+                    const last = on && roles.length === 1;
+                    const label = `${ROLE_LABELS[role]} for ${user.name}`;
+                    return (
+                      <td key={role} className="px-2 py-2 text-center">
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={on}
+                          aria-label={label}
+                          disabled={last}
+                          title={last ? 'Everyone needs at least one role' : viaAdmin ? 'Admins can already do this. Click to add the role anyway.' : undefined}
+                          onClick={() => onChange(user.id, on ? roles.filter((r) => r !== role) : [...roles, role])}
+                          className={`inline-flex size-7 items-center justify-center rounded-md border transition disabled:cursor-not-allowed ${
+                            on ? 'border-ink bg-ink text-deck' : viaAdmin ? 'border-dashed border-line-strong text-faint' : 'border-deck-line text-transparent hover:border-line-strong'
+                          }`}
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" className="size-3.5" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                        </button>
+                      </td>
+                    );
+                  })}
+                  <td className={`px-3 py-2 text-xs whitespace-nowrap ${user.lastLoginAt ? 'text-muted' : 'text-warn'}`}>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={`size-1.5 rounded-full ${user.lastLoginAt ? 'bg-ready' : 'bg-warn'}`} />
+                      {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Never'}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    {user.id !== me && (
+                      <ConfirmButton
+                        className="text-xs font-medium text-muted hover:text-live"
+                        title={`Remove ${user.name} from the church?`}
+                        confirmLabel="Remove"
+                        onConfirm={() => onRemove(user)}
+                      >
+                        Remove
+                      </ConfirmButton>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-muted">
+        A filled box is a role the person holds. A dashed box means they can already do it as an admin. Changes save right away.
+      </p>
+    </div>
   );
 }
 
@@ -114,7 +235,7 @@ function LogoUploader({
   };
 
   return (
-    <div className="glass-strong space-y-2.5 rounded-2xl p-3">
+    <div className="key space-y-2.5 rounded-md p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-ink">{label}</p>
@@ -188,7 +309,6 @@ export function AdminPage() {
   const [logoWideUrl, setLogoWideUrl] = useState<string | null>(null);
   const [brandColor, setBrandColor] = useState<string | null>(null);
   const [logoPalette, setLogoPalette] = useState<string[]>([]);
-  const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const fail = (e: Error) => setError(e.message);
 
@@ -296,18 +416,18 @@ export function AdminPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <p className="eyebrow">Church settings</p>
-        <h1 className="page-title mt-1.5">Your church</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Church</h1>
+        <p className="text-sm text-muted">Who can do what, invite links, and how the church looks in every app.</p>
       </div>
       <ErrorText error={error ?? church.error} />
 
-      <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
+      <div className="grid items-start gap-3 lg:grid-cols-12">
         {/* Left: Compact Details & Branding */}
         {c && (
-          <form onSubmit={saveChurch} className="card space-y-4 lg:col-span-5">
-            <h2 className="section-label">Details and branding</h2>
+          <form onSubmit={saveChurch} className="card order-2 space-y-4 lg:col-span-5">
+            <h2 className="text-sm font-semibold text-ink">Details and branding</h2>
 
             <div className="grid grid-cols-[1fr_auto] items-end gap-3">
               <div>
@@ -413,107 +533,40 @@ export function AdminPage() {
           </form>
         )}
 
-        {/* Right: Members & Invite Tracking */}
-        <div className="space-y-5 lg:col-span-7">
-          <section className="card space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="section-label">Members</h2>
-              {members.data && (
-                <span className="font-mono text-xs text-faint tabular-nums">{members.data.members.length} total</span>
+        {/* Access across the top, then invites beside the church details */}
+        <div className="contents">
+          <section className="deck order-1 overflow-hidden rounded-lg lg:col-span-12" aria-labelledby="access-title">
+            <header className="flex min-h-10 items-center justify-between gap-3 border-b border-deck-line px-4 py-2">
+              <h2 id="access-title" className="text-sm font-semibold text-ink">Access</h2>
+              {members.data && <span className="text-xs text-muted tabular-nums">{members.data.members.length} members</span>}
+            </header>
+            <div className="p-4">
+              {members.data ? (
+                <AccessGrid
+                  members={members.data.members}
+                  me={me?.id}
+                  onChange={(userId, roles) =>
+                    api(`${base}/members/${userId}`, { method: 'PATCH', body: { roles } }).then(() => {
+                      setError(null);
+                      members.reload();
+                      if (userId === me?.id) void refresh();
+                    }, fail)
+                  }
+                  onRemove={(user) => api(`${base}/members/${user.id}`, { method: 'DELETE' }).then(members.reload, fail)}
+                />
+              ) : (
+                <div className="key h-40 animate-pulse rounded-md" aria-label="Loading" />
               )}
             </div>
-            <ul className="divide-y divide-line">
-              {members.data?.members.map(({ user, roles, viaInvite }) => {
-                const isEditing = editingMemberId === user.id;
-                const initials = user.name
-                  .split(/\s+/)
-                  .map((w) => w[0])
-                  .slice(0, 2)
-                  .join('')
-                  .toUpperCase();
-                return (
-                  <li key={user.id} className="space-y-3 py-3.5 first:pt-1 last:pb-1">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-subtle text-xs font-bold text-ink">
-                        {initials}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate font-semibold text-ink">{user.name}</span>
-                          {viaInvite && (
-                            <span className="rounded-md bg-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted">
-                              Invited
-                            </span>
-                          )}
-                        </div>
-                        <p className="truncate text-xs text-muted">{user.email}</p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {roles.map((r) => (
-                          <span
-                            key={r}
-                            className="rounded-lg border border-accent/25 bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-ink"
-                          >
-                            {ROLE_LABELS[r]}
-                          </span>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={() => setEditingMemberId(isEditing ? null : user.id)}
-                          className="btn-ghost min-h-7 rounded-lg px-2.5 py-1 text-xs"
-                        >
-                          {isEditing ? 'Done' : 'Edit roles'}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pl-12 text-xs">
-                      <span className={`inline-flex items-center gap-1.5 ${user.lastLoginAt ? 'text-ready' : 'text-faint'}`}>
-                        <span className={`size-1.5 rounded-full ${user.lastLoginAt ? 'bg-ready' : 'bg-faint'}`} />
-                        {formatLastLogin(user.lastLoginAt)}
-                      </span>
-                      {user.id !== me?.id && (
-                        <ConfirmButton
-                          className="text-xs font-medium text-live hover:underline"
-                          title={`Remove ${user.name} from the church?`}
-                          confirmLabel="Remove"
-                          onConfirm={() => api(`${base}/members/${user.id}`, { method: 'DELETE' }).then(members.reload, fail)}
-                        >
-                          Remove member
-                        </ConfirmButton>
-                      )}
-                    </div>
-
-                    {isEditing && (
-                      <div className="glass-strong ml-12 space-y-2 rounded-xl p-3">
-                        <p className="font-mono text-[10px] font-semibold tracking-wider text-muted uppercase">Assign roles</p>
-                        <RoleChecks
-                          key={`${user.id}-${roles.join(',')}`}
-                          name={`roles-${user.id}`}
-                          defaultValue={roles}
-                          onChangeRoles={(next) => {
-                            api(`${base}/members/${user.id}`, { method: 'PATCH', body: { roles: next } }).then(() => {
-                              setError(null);
-                              members.reload();
-                            }, fail);
-                          }}
-                        />
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
           </section>
 
-          <section className="card space-y-4">
+          <section className="card order-3 space-y-4 lg:col-span-7">
             <div>
-              <h2 className="section-label">Invite links &amp; login tracking</h2>
+              <h2 className="text-sm font-semibold text-ink">Invite links</h2>
               <p className="mt-1 text-sm text-muted">Share a link in your team&apos;s group chat and see who joined and logged in.</p>
             </div>
-            <form onSubmit={createInvite} className="glass-strong space-y-3 rounded-2xl p-3.5">
-              <p className="font-mono text-[10px] font-semibold tracking-wider text-muted uppercase">Roles for new invite</p>
+            <form onSubmit={createInvite} className="key space-y-3 rounded-md p-3">
+              <p className="text-xs font-semibold text-muted">Roles for a new invite</p>
               <RoleChecks name="inviteRoles" defaultValue={['musician']} />
               <button className="btn">Create invite link</button>
             </form>
@@ -521,24 +574,15 @@ export function AdminPage() {
             <ul className="space-y-3">
               {invites.data?.invites.map((invite) => {
                 const accepted = invite.acceptedBy ?? [];
-                const pastorOnly =
-                  invite.roles.includes('pastor') &&
-                  !invite.roles.some((r) => r === 'admin' || r === 'leader' || r === 'musician');
                 const operatorOnly = invite.roles.every((r) => r === 'operator');
-                const portalHint = pastorOnly
-                  ? 'Links to Pastor Portal'
-                  : operatorOnly
-                    ? 'Opens the Projector Console'
-                    : 'Links to Worship App';
+                const portalHint = operatorOnly ? 'Opens the console' : 'Opens the web app';
                 return (
-                  <li key={invite.id} className="glass-strong space-y-2.5 rounded-2xl p-3.5 text-sm">
+                  <li key={invite.id} className={`key space-y-2.5 rounded-md p-3 text-sm ${accepted.length ? 'tally-ready' : 'tally-warn'}`}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold text-ink">{invite.roles.map((r) => ROLE_LABELS[r]).join(', ')}</span>
-                          <span className="rounded-md bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-ink">
-                            {portalHint}
-                          </span>
+                          <span className="rounded border border-deck-line px-1.5 py-0.5 text-[11px] font-medium text-muted">{portalHint}</span>
                         </span>
                         <span className="mt-0.5 block text-xs text-muted">
                           {invite.uses} {invite.uses === 1 ? 'use' : 'uses'} · expires {formatDate(invite.expiresAt)}
@@ -562,7 +606,7 @@ export function AdminPage() {
                       </ConfirmButton>
                     </div>
 
-                    <div className="border-t border-line pt-2.5">
+                    <div className="border-t border-deck-line pt-2.5">
                       {accepted.length === 0 ? (
                         <p className="text-xs text-faint">No one has joined from this link yet.</p>
                       ) : (

@@ -224,6 +224,10 @@ function load(win, view) {
   win.loadFile(path.join(DIST, 'index.html'), { hash: view });
 }
 
+const APP_ICON = ['icon.ico', 'icon.png']
+  .map((f) => path.join(__dirname, '..', 'build', f))
+  .find((p) => fs.existsSync(p));
+
 function openOutput() {
   if (outputWindow) return outputWindow.focus();
   const displays = screen.getAllDisplays();
@@ -235,6 +239,7 @@ function openOutput() {
     fullscreen: Boolean(external),
     backgroundColor: '#000000',
     title: 'Shalom output',
+    ...(APP_ICON ? { icon: APP_ICON } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
   });
   outputWindow.setMenu(null);
@@ -411,6 +416,7 @@ app.whenReady().then(() => {
     minWidth: 1000,
     minHeight: 640,
     title: 'Shalom',
+    ...(APP_ICON ? { icon: APP_ICON } : {}),
     backgroundColor: '#07090e',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
   });

@@ -5,7 +5,7 @@
 | API (`server`) | Render (Docker, `render.yaml`) | Every push to `main` |
 | Database | MongoDB Atlas | — |
 | Musician app | Cloudflare Workers | Every push to `main`; open phones pick it up on the next reload (PWA auto-update) |
-| Pastor portal | Cloudflare Workers | Every push to `main` |
+| Pastor portal | Cloudflare Workers | Every push to `main`. It only forwards old links to the musician app now, which pastors use too |
 | Console | GitHub Actions → API `/updates` | Push a `console-v*` tag; installed consoles download it and install when closed |
 
 ## Setup checklist

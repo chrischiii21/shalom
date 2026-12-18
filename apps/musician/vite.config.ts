@@ -18,7 +18,7 @@ export default defineConfig({
         name: 'Shalom',
         short_name: 'Shalom',
         description: 'Lineups, chords and keys for the worship team',
-        theme_color: '#c85a24',
+        theme_color: '#ff6b18',
         background_color: '#f5f3ee',
         display: 'standalone',
         start_url: '/',

@@ -11,7 +11,8 @@ interface DailyText {
 const LANGUAGE: Record<string, string> = { ceb1917: 'Bisaya', kjv: 'English', tgl1905: 'Tagalog' };
 
 /** Hero Daily Memory Verse computed offline from bundled Bibles, falling back to the server API. */
-export function DailyVerseHero({ compact = false }: { compact?: boolean }) {
+/** `fill` stretches the card to its container's height with the verse centred, for the launcher's side column. */
+export function DailyVerseHero({ compact = false, fill = false }: { compact?: boolean; fill?: boolean }) {
   const [texts, setTexts] = useState<DailyText[]>([]);
   const [shown, setShown] = useState(0);
 
@@ -56,7 +57,7 @@ export function DailyVerseHero({ compact = false }: { compact?: boolean }) {
   return (
     <section
       aria-labelledby="console-votd-title"
-      className={`hero-brand relative overflow-hidden rounded-[24px] ${compact ? 'p-5' : 'p-6 sm:p-7'}`}
+      className={`hero-brand relative overflow-hidden rounded-[24px] ${compact ? 'p-5' : 'p-6 sm:p-7'} ${fill ? 'flex h-full flex-col' : ''}`}
     >
       <div
         aria-hidden="true"
@@ -66,7 +67,7 @@ export function DailyVerseHero({ compact = false }: { compact?: boolean }) {
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-24 -left-16 size-56 rounded-full bg-white/10 blur-2xl"
       />
-      <div className="relative flex flex-col gap-3.5">
+      <div className={`relative flex flex-col gap-3.5 ${fill ? 'flex-1' : ''}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 items-center justify-center rounded-xl bg-white/20 backdrop-blur-xs">
@@ -99,7 +100,15 @@ export function DailyVerseHero({ compact = false }: { compact?: boolean }) {
           )}
         </div>
 
-        <blockquote className={`${compact ? 'text-sm leading-relaxed' : 'text-lg leading-relaxed sm:text-[1.35rem] sm:leading-snug'} font-semibold tracking-[-0.015em]`}>
+        <blockquote
+          className={`${
+            compact
+              ? 'text-sm leading-relaxed'
+              : fill
+                ? 'my-auto text-xl leading-snug sm:text-[1.6rem] xl:text-[1.9rem] xl:leading-[1.3]'
+                : 'text-lg leading-relaxed sm:text-[1.35rem] sm:leading-snug'
+          } font-semibold tracking-[-0.015em]`}
+        >
           &ldquo;{verse.text}&rdquo;
         </blockquote>
 

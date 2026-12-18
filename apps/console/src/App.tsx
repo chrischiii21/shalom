@@ -173,18 +173,33 @@ export function App() {
   );
 }
 
+function ShalomMark({ className = 'size-6' }: { className?: string }) {
+  return (
+    <svg viewBox="86 98 354 298" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M216 270C176 226 136 178 104 136c40 20 80 54 118 100Z" opacity="0.72" />
+      <path d="M384 194c-14-6-22-20-42-26-32-10-60 12-80 50-24-50-70-94-124-110 18 50 42 106 68 152-38 32-80 64-114 90 34 8 76-4 110-24-16 24-36 46-60 62 74 2 154-48 186-122 12-28 20-50 38-58 8-4 16-8 18-14Z" />
+      <path d="M386 178c8-26 32-38 48-34-6 22-28 36-48 34Z" opacity="0.82" />
+    </svg>
+  );
+}
+
 function Splash() {
   const logo = localStorage.getItem('shalom.console.logo');
-  const name = localStorage.getItem('shalom.console.churchName') ?? 'Shalom Console';
+  const cachedName = localStorage.getItem('shalom.console.churchName');
+  const name = cachedName ?? 'Shalom Console';
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3">
       <div className="relative flex size-16 items-center justify-center">
         <span aria-hidden="true" className="absolute inset-0 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
         {logo ? (
           <img src={logo} alt="" className="size-12 rounded-full object-cover shadow-xs" />
-        ) : (
+        ) : cachedName ? (
           <span className="flex size-12 items-center justify-center rounded-full bg-accent text-sm font-bold text-white shadow-xs">
-            {name.trim().charAt(0).toUpperCase()}
+            {cachedName.trim().charAt(0).toUpperCase()}
+          </span>
+        ) : (
+          <span className="flex size-12 items-center justify-center rounded-full bg-accent text-white shadow-xs">
+            <ShalomMark className="size-8" />
           </span>
         )}
       </div>
@@ -281,6 +296,10 @@ function Login({ store, onDone }: { store: StoreState; onDone: () => void }) {
             className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-white/15 blur-2xl"
           />
           <div className="relative min-w-0 flex-1 space-y-2 pb-4 sm:space-y-3 sm:pb-6 lg:flex-none lg:pb-0">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/16 px-2.5 py-1 text-xs font-semibold tracking-tight text-white ring-1 ring-white/20">
+              <ShalomMark className="size-4.5" />
+              <span>Shalom</span>
+            </div>
             <h2 className="text-[1.18rem] leading-[1.16] font-bold tracking-[-0.03em] text-white sm:text-2xl lg:text-[2rem] xl:text-[2.15rem]">
               Simplify projection
               <br />
@@ -322,10 +341,7 @@ function Login({ store, onDone }: { store: StoreState; onDone: () => void }) {
                     className="flex size-10 items-center justify-center rounded-full bg-accent text-white shadow-[0_6px_18px_-4px_rgb(255_112_28/0.45)]"
                     aria-hidden="true"
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-5">
-                      <rect x="2" y="4" width="20" height="14" rx="2.5" />
-                      <path d="M8 21h8M12 18v3" />
-                    </svg>
+                    <ShalomMark className="size-7" />
                   </span>
                 )}
                 <div className="text-left">
@@ -545,10 +561,10 @@ function ServicePicker({
   return (
     <div className="flex h-full flex-col">
       <div className="sticky top-0 z-10 px-4 pt-3 sm:px-6">
-        <header className="glass-strong mx-auto flex max-w-5xl items-center gap-3 rounded-[24px] px-4 py-2.5 sm:px-5">
+        <header className="glass-strong flex items-center gap-3 rounded-[24px] px-4 py-2.5 sm:px-5">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-full bg-accent text-xs font-bold text-white shadow-xs" aria-hidden="true">
-              S
+            <span className="flex size-8 items-center justify-center rounded-full bg-accent text-white shadow-xs" aria-hidden="true">
+              <ShalomMark className="size-5.5" />
             </span>
             <span className="text-sm font-bold tracking-tight text-ink">Shalom</span>
             <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-accent-ink uppercase">
@@ -590,8 +606,8 @@ function ServicePicker({
         </header>
       </div>
 
-      <main className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-5xl space-y-7 px-6 py-8">
+      <main className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,0.7fr)] lg:content-stretch lg:overflow-hidden">
+        <div className="min-h-0 space-y-6 lg:overflow-y-auto lg:pr-1">
           {store.seenVersion !== store.version && store.releaseNotes.length > 0 && (
             <section role="status" className="rounded-2xl border border-accent/25 bg-accent-soft px-5 py-4">
               <div className="flex items-start justify-between gap-4">
@@ -626,8 +642,6 @@ function ServicePicker({
               </button>
             </div>
           </div>
-
-          <DailyVerseHero />
 
           {error && (
             <p role="alert" className="rounded-xl border border-warn/30 bg-warn-soft px-4 py-2.5 text-sm font-medium text-warn">
@@ -734,6 +748,10 @@ function ServicePicker({
             )}
           </section>
         </div>
+
+        <aside className="order-first min-h-0 lg:order-none">
+          <DailyVerseHero fill />
+        </aside>
       </main>
     </div>
   );

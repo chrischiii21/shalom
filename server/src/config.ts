@@ -7,6 +7,7 @@ const ConfigSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('7d'),
   CORS_ORIGINS: z.string().default('*'),
   APP_URL: z.string().url().default('http://localhost:5173'),
+  /** The old pastor portal, which now forwards to APP_URL. Kept so CORS still allows it. */
   PASTOR_APP_URL: z.string().url().default('http://localhost:5174'),
   /** Where uploaded sermon files and converted slides are kept (served at /uploads). */
   UPLOAD_DIR: z.string().default('uploads'),

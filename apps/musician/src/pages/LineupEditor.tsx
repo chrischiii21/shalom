@@ -166,7 +166,7 @@ export function LineupEditor() {
             <ConfirmButton
               title="Delete this service and its lineup?"
               confirmLabel="Delete"
-              onConfirm={() => api(`${base}/services/${serviceId}`, { method: 'DELETE' }).then(() => navigate('/'), (e: Error) => setError(e.message))}
+              onConfirm={() => api(`${base}/services/${serviceId}`, { method: 'DELETE' }).then(() => navigate('/services'), (e: Error) => setError(e.message))}
             >
               Delete service
             </ConfirmButton>

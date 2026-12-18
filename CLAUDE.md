@@ -1,13 +1,13 @@
 # Shalom: notes for Claude
 
-Shalom is a church worship system: a musician web app (lineups, chords, keys), a pastor portal (PPT upload or verse entry) and a Windows projector console (Electron, offline-first), sharing one Node backend. The MVP plan is in `PLAN.md`; follow its scope and build order, and treat its "Out of scope for v1" list as off-limits unless asked.
+Shalom is a church worship system: one web app for the whole team (lineups, chords, keys, sermons with PPT upload or verse entry, a home dashboard and a team feed; menus follow each person's roles) and a Windows projector console (Electron, offline-first), sharing one Node backend. The MVP plan is in `PLAN.md`; follow its scope and build order, and treat its "Out of scope for v1" list as off-limits unless asked.
 
 ## Layout
 
 - `packages/shared`: pure TypeScript used by every app (roles, ChordPro parser, transposition, Nashville numbers, slides). No Node or browser APIs here. It ships TypeScript source (no build step); Vite, tsx and vitest read it directly, and tsup bundles it into the server.
 - `server`: Express 5 + Mongoose 8 + zod + JWT. `src/app.ts` wires routes; `src/models` holds every collection; `src/routes` one file per area.
 - `packages/web`: React pieces shared by the two web apps (API client, auth context, login/join pages, base Tailwind styles). Browser-only; ships TS source like `shared`.
-- `apps/musician` (React PWA, :5173), `apps/pastor` (React, :5174), `apps/console` (Electron; `electron/main.cjs` keeps the offline store and talks to the API, the React renderer draws the operator and output windows). See each README.
+- `apps/musician` (the web app for every role, React PWA, :5173), `apps/pastor` (:5174, only forwards old pastor-portal links to the musician app), `apps/console` (Electron; `electron/main.cjs` keeps the offline store and talks to the API, the React renderer draws the operator and output windows). See each README.
 - `data/bible`: public-domain Bible JSON made with `scripts/import-bible.mjs`; read by the server (verse previews) and bundled into the console.
 
 ## Commands

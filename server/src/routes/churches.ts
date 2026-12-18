@@ -144,11 +144,8 @@ export function churchRouter(config: Config): Router {
 
   // Invites
 
-  const inviteUrl = (roles: readonly string[], code: string) => {
-    const pastorOnly = roles.includes('pastor') && !roles.some((r) => r === 'admin' || r === 'leader' || r === 'musician');
-    const base = (pastorOnly ? config.PASTOR_APP_URL : config.APP_URL).replace(/\/$/, '');
-    return `${base}/join/${code}`;
-  };
+  // Every role joins the same web app; pastors find their sermon pages there.
+  const inviteUrl = (_roles: readonly string[], code: string) => `${config.APP_URL.replace(/\/$/, '')}/join/${code}`;
 
   router.post('/invites', requireRole('admin'), async (req, res) => {
     const input = CreateInviteSchema.parse(req.body);

@@ -163,7 +163,7 @@ export function SermonEditor() {
 
   return (
     <div className="space-y-5">
-      <Link to="/" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink hover:underline">
+      <Link to="/services" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink hover:underline">
         <ArrowIcon dir="left" className="size-4 transition-transform group-hover:-translate-x-0.5" />
         <span>Services</span>
       </Link>

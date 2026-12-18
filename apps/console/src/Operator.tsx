@@ -15,7 +15,17 @@ import {
 } from '@shalom/shared';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { bridge, type ConsoleBehaviorSettings, type ServiceBundle, type SlideTheme, type Song, type StoreState } from './bridge';
-import { buildOrder, DEFAULT_THEME, SLIDE_PRESETS, SlideView, type LiveState, type OrderItem, type Slide } from './slides';
+import {
+  buildOrder,
+  DEFAULT_THEME,
+  SLIDE_PRESETS,
+  SlideView,
+  themeForEntry,
+  type EntryThemes,
+  type LiveState,
+  type OrderItem,
+  type Slide,
+} from './slides';
 import { ConsoleThemeToggle, useConsoleTheme } from './theme';
 
 const formatDate = (iso: string) =>
@@ -69,22 +79,26 @@ function Monitor({
 }) {
   const live = tone === 'live';
   return (
-    <section
-      aria-label={label}
-      className={`glass flex min-w-0 flex-col overflow-hidden rounded-2xl transition ${live ? 'ring-1 ring-live/45' : ''}`}
-    >
-      <div className={`flex items-center justify-between gap-2 border-b px-3.5 py-2 ${live ? 'border-live/25 bg-live-soft' : 'border-line bg-subtle/40'}`}>
-        <span className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-[0.14em] ${live ? 'text-live' : 'text-ready'}`}>
+    <section aria-label={label} className="deck flex min-w-0 flex-col overflow-hidden rounded-lg border">
+      <div className={`h-1 ${live ? 'bg-live' : 'bg-ready'}`} />
+      <div className="flex items-center justify-between gap-3 px-3 py-1.5">
+        <span className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-bold ${live ? 'text-live' : 'text-ready'}`}>
           <span className={`size-2 rounded-full ${live ? 'bg-live' : 'bg-ready'}`} />
-          {label}
+          {live ? 'Live' : 'Preview'}
         </span>
-        {info && <span className="truncate font-mono text-[11px] text-muted">{info}</span>}
+        {info && <span className="truncate text-xs text-muted">{info}</span>}
       </div>
-      <div className="bg-black p-1">
-        <div className="overflow-hidden rounded-[8px]">{children}</div>
-      </div>
+      <div className="bg-black">{children}</div>
     </section>
   );
+}
+
+/** Seconds as m:ss, or h:mm:ss past an hour. */
+function formatElapsed(total: number): string {
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
 function Switch({ checked, onChange, label, hint }: { checked: boolean; onChange: (checked: boolean) => void; label: string; hint?: string }) {
@@ -145,6 +159,11 @@ export function Operator({
   const [changed, setChanged] = useState(false);
   const [panel, setPanel] = useState<'songs' | 'bible' | 'announcements' | 'theme'>('songs');
   const [order, setOrder] = useState(bundle.service.order);
+  const [now, setNow] = useState(() => Date.now());
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const [entryThemes, setEntryThemes] = useState<EntryThemes>(() => store.entryThemes ?? {});
+  const [bgPicker, setBgPicker] = useState<string | null>(null);
   const logo = bundle.church.logoWideUrl || bundle.church.logoSquareUrl;
   const library = store.libraries?.[bundle.church.id] ?? [];
 
@@ -154,6 +173,15 @@ export function Operator({
   useEffect(() => {
     bridge.loadBibles().then(setBibles);
     bridge.onOutputClosed(() => setOutputOpen(false));
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    const onNetwork = () => setOnline(navigator.onLine);
+    window.addEventListener('online', onNetwork);
+    window.addEventListener('offline', onNetwork);
+    return () => {
+      clearInterval(tick);
+      window.removeEventListener('online', onNetwork);
+      window.removeEventListener('offline', onNetwork);
+    };
   }, []);
 
   const items = useMemo(
@@ -175,7 +203,27 @@ export function Operator({
     return pos;
   };
 
+  /** The entry key (song, sermon, announcements) of the slide at a position, for its background. */
+  const keyAt = (pos: Pos) => {
+    if (pos === null || 'adhoc' in pos) return undefined;
+    let n = pos.slide;
+    for (const group of items[pos.item]?.groups ?? []) {
+      if (n < group.slides.length) return group.themeKey;
+      n -= group.slides.length;
+    }
+    return undefined;
+  };
+  const themeAt = (pos: Pos) => themeForEntry(theme, entryThemes, keyAt(pos));
+  const setEntryTheme = (key: string, patch: Partial<SlideTheme> | null) => {
+    const next = { ...entryThemes };
+    if (patch) next[key] = patch;
+    else delete next[key];
+    setEntryThemes(next);
+    void bridge.store.patch({ entryThemes: next });
+  };
+
   const liveSlide = slideAt(live);
+  const liveTheme = themeAt(live);
   const shownPreview: Pos = previewFirst
     ? preview
     : live && 'item' in live
@@ -197,17 +245,18 @@ export function Operator({
     bridge.live.set({
       mode: liveSlide || mode !== 'slide' ? mode : 'clear',
       slide: liveSlide,
-      theme,
+      theme: liveTheme,
       logo,
       transition,
       transitionMs: behavior.fadeMs,
     });
-  }, [liveSlide, mode, theme, logo, transition, behavior.fadeMs]);
+  }, [liveSlide, mode, liveTheme, logo, transition, behavior.fadeMs]);
 
   const goLive = (pos: Pos) => {
     if (pos === null) return;
     setLive(pos);
     setMode('slide');
+    setStartedAt((t) => t ?? Date.now());
     if (pos && 'item' in pos) setSelected(pos.item);
   };
   const pick = (pos: Pos) => (previewFirst ? setPreview(pos) : goLive(pos));
@@ -332,58 +381,53 @@ export function Operator({
         title={hint}
         aria-pressed={active}
         onClick={() => setMode(active ? 'slide' : value)}
-        className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition disabled:pointer-events-none disabled:opacity-35 ${
-          active
-            ? 'border-ink bg-ink text-surface shadow-xs'
-            : 'border-line bg-subtle/60 text-muted hover:bg-subtle hover:text-ink'
-        }`}
+        className={`desk-key flex h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${active ? 'desk-key-on' : ''}`}
       >
         <span>{label}</span>
-        <kbd className={`rounded px-1 font-mono text-[10px] ${active ? 'bg-surface/20 text-surface' : 'bg-canvas/70 text-faint'}`}>
-          {shortcut}
-        </kbd>
+        <kbd className="font-mono text-[9px] font-medium opacity-60">{shortcut}</kbd>
       </button>
     );
   };
 
+  const liveInfo = mode === 'slide' ? describe(live) : mode === 'black' ? 'Black screen' : mode === 'logo' ? 'Church logo' : 'Text cleared';
+  const previewItem = !atEnd && shownPreview !== null && 'item' in shownPreview ? shownPreview.item : null;
+  const elapsed = startedAt === null ? null : Math.max(0, Math.floor((now - startedAt) / 1000));
+  const clock = new Date(now);
+  const syncedLabel = new Date(bundle.syncedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
   let index = 0;
 
   return (
-    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
-      {/* Frosted Broadcast Header */}
-      <header className="glass-panel z-20 flex items-center gap-3 border-b border-line px-4 py-2.5">
-        <button type="button" className="btn group h-8 rounded-xl px-2.5 text-xs text-muted hover:text-ink" onClick={onBack}>
+    <div className="desk grid h-full grid-rows-[auto_minmax(0,1fr)_auto]">
+      <header className="deck z-20 flex items-center gap-3 border-b px-3 py-2">
+        <button type="button" className="btn group h-8 rounded-lg px-2.5 text-xs text-muted hover:text-ink" onClick={onBack}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden="true">
             <path d="M19 12H5M11 18l-6-6 6-6" />
           </svg>
           Services
         </button>
 
-        <div className="h-4 w-px bg-line" />
-
         <div className="flex min-w-0 items-center gap-2.5">
           {bundle.church.logoSquareUrl && (
-            <img src={bundle.church.logoSquareUrl} alt="" className="size-6 rounded-lg border border-line object-cover" />
+            <img src={bundle.church.logoSquareUrl} alt="" className="size-6 rounded-md border border-line object-cover" />
           )}
           <span className="truncate text-sm font-semibold text-ink">{bundle.service.title}</span>
-          <span className="hidden rounded-lg bg-subtle px-2 py-0.5 font-mono text-[11px] font-medium text-muted sm:inline">
-            {formatDate(bundle.service.date)}
-          </span>
+          <span className="hidden text-xs text-muted sm:inline">{formatDate(bundle.service.date)}</span>
         </div>
 
         {changed && (
           <button
             type="button"
-            className="ml-2 inline-flex h-8 items-center gap-1.5 rounded-full border border-warn/30 bg-warn-soft px-3 text-xs font-semibold text-warn transition hover:opacity-90"
+            className="ml-2 inline-flex h-7 items-center gap-1.5 rounded-full border border-warn/30 bg-warn-soft px-3 text-xs font-semibold text-warn transition hover:opacity-90"
             onClick={() => onResync().then(() => setChanged(false))}
           >
             <span className="size-1.5 rounded-full bg-warn" />
-            Updated on server · Sync now
+            Changed on the server. Sync now
           </button>
         )}
 
         <div className="ml-auto flex items-center gap-2">
-          <button type="button" onClick={onOpenStudio} className="btn h-8 px-2.5 text-xs" title="Unified console settings">
+          <button type="button" onClick={onOpenStudio} className="btn h-8 rounded-lg px-2.5 text-xs" title="Slide looks, backgrounds and console settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-3.5" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.41 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
@@ -397,253 +441,43 @@ export function Operator({
             onClick={() =>
               outputOpen ? bridge.output.close().then(() => setOutputOpen(false)) : bridge.output.open().then(() => setOutputOpen(true))
             }
-            className={`inline-flex h-8 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition ${
-              outputOpen ? 'border-live/45 bg-live-soft text-live shadow-xs' : 'glass-strong text-ink hover:bg-subtle'
+            className={`inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition ${
+              outputOpen ? 'border-live bg-live text-white' : 'btn'
             }`}
           >
-            <span className={`size-2 rounded-full ${outputOpen ? 'animate-pulse bg-live' : 'bg-faint'}`} />
+            <span className={`size-2 rounded-full ${outputOpen ? 'bg-white' : 'bg-faint'}`} />
             {outputOpen ? 'Projector on' : 'Projector off'}
           </button>
         </div>
       </header>
 
-      {/* Main 3-Column Workspace */}
-      <div className="grid min-h-0 grid-cols-[15.5rem_minmax(0,1fr)_22.5rem]">
-        {/* Left Rail: Running Order */}
-        <nav className="glass-panel flex min-h-0 flex-col border-r border-line" aria-label="Running order">
-          <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <h2 className="font-mono text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">Running order</h2>
-            <span className="rounded-md bg-subtle px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted tabular-nums">
-              {items.length}
-            </span>
-          </div>
-          <ol className="flex-1 space-y-1 overflow-y-auto p-2.5">
-            {items.map((item, i) => {
-              const isSelected = i === selected;
-              const isLiveItem = liveItem === i;
-              return (
-                <li
-                  key={`${item.refId}-${i}`}
-                  draggable
-                  onDragStart={() => setDragging(i)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => drop(i)}
-                  onDragEnd={() => setDragging(null)}
-                >
-                  <button
-                    type="button"
-                    title="Drag to reorder"
-                    className={`group flex w-full cursor-grab items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition ${
-                      isSelected ? 'bg-accent-soft text-accent-ink' : 'text-muted hover:bg-subtle hover:text-ink'
-                    }`}
-                    onClick={() => setSelected(i)}
-                  >
-                    <span
-                      className={`flex size-6 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-semibold tabular-nums ${
-                        isSelected ? 'bg-accent text-white' : 'bg-subtle text-faint'
-                      }`}
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium leading-snug">{item.kind === 'lineup' ? 'Worship' : item.title}</span>
-                      <span className={`mt-0.5 flex items-center gap-1 truncate text-[11px] ${item.kind === 'song' ? 'font-semibold text-accent-ink' : 'text-faint'}`}>
-                        <OrderKindIcon kind={item.kind} className="size-3 shrink-0" />
-                        <span className="truncate">
-                          {item.kind === 'song' ? 'Requested' : item.groups.map((g) => g.heading).join(', ') || KIND_LABEL[item.kind]}
-                        </span>
-                      </span>
-                    </span>
-                    {isLiveItem && <span className="size-2 shrink-0 rounded-full bg-live" aria-label="Live" />}
-                  </button>
-                  {item.kind === 'song' && isSelected && (
-                    <button type="button" className="mt-1 ml-11 text-[11px] font-medium text-muted hover:text-live" onClick={() => removeSong(i)}>
-                      Remove from order
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-            {items.length === 0 && <li className="px-3 py-6 text-center text-xs text-muted">Nothing planned yet.</li>}
-          </ol>
-        </nav>
-
-        {/* Center Stage: Monitors + Floating Glass Transport + Slide Matrix */}
-        <main className="flex min-h-0 flex-col">
-          <div className="grid grid-cols-2 gap-4 px-5 pt-4 pb-3">
-            <Monitor label="PREVIEW" tone="preview" info={atEnd ? 'End of service' : describe(shownPreview)}>
-              <SlideView slide={atEnd ? undefined : previewSlide} theme={theme} logo={logo} />
-            </Monitor>
-            <Monitor
-              label="LIVE"
-              tone="live"
-              info={mode === 'slide' ? describe(live) : mode === 'black' ? 'Blackout' : mode === 'logo' ? 'Church logo' : 'Text cleared'}
-            >
-              {mode === 'black' ? (
-                <div className="slide w-full bg-black" />
-              ) : (
-                <SlideView slide={mode === 'logo' ? { kind: 'logo' } : mode === 'clear' ? undefined : liveSlide} theme={theme} logo={logo} />
-              )}
-            </Monitor>
+      <div className="grid min-h-0 grid-cols-[21rem_minmax(0,1fr)] gap-3 p-3">
+        <aside className="deck flex min-h-0 flex-col overflow-hidden rounded-lg border">
+          <div className="flex border-b border-line px-2" role="tablist" aria-label="Console tools">
+            {(
+              [
+                ['songs', 'Songs'],
+                ['bible', 'Bible'],
+                ['announcements', 'Slides'],
+                ['theme', 'Settings'],
+              ] as const
+            ).map(([p, label]) => (
+              <button
+                key={p}
+                type="button"
+                role="tab"
+                aria-selected={panel === p}
+                className={`-mb-px flex-1 border-b-2 py-2.5 text-xs font-semibold transition ${
+                  panel === p ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
+                }`}
+                onClick={() => setPanel(p)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          <div className="px-5 pb-3">
-            <div className="glass flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2">
-              <div className="flex items-center gap-1.5">
-                <button type="button" title="Previous slide (←)" onClick={() => goLive(step(live, -1))} className="btn h-8 px-2.5 text-xs">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round" className="size-3.5" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                  <span>Prev</span>
-                  <kbd className="kbd">←</kbd>
-                </button>
-                <button
-                  type="button"
-                  title={previewFirst ? 'Take preview live (Enter)' : 'Next slide (→ or Enter)'}
-                  onClick={take}
-                  disabled={!previewSlide || atEnd}
-                  className="btn-primary h-8 px-3.5 text-xs"
-                >
-                  <span>{previewFirst ? 'Take live' : 'Next'}</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round" className="size-3.5" aria-hidden="true">
-                    <path d="m9 6 6 6-6 6" />
-                  </svg>
-                  <kbd className="rounded bg-white/20 px-1 font-mono text-[10px] text-white">{previewFirst ? '↵' : '→'}</kbd>
-                </button>
-              </div>
-
-              <div className="mx-1 h-5 w-px bg-line" />
-
-              <div role="radiogroup" aria-label="Transition" className="inline-flex rounded-xl border border-line bg-subtle/70 p-0.5">
-                {(['cut', 'fade'] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    role="radio"
-                    aria-checked={transition === t}
-                    onClick={() => onChangeBehavior({ ...behavior, transition: t })}
-                    className={`h-7 rounded-lg px-2.5 text-xs font-medium capitalize transition ${
-                      transition === t ? 'bg-surface text-ink shadow-xs' : 'text-muted hover:text-ink'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-
-              <div className="ml-auto flex items-center gap-1.5">
-                {overrideBtn('black', 'Black', 'B', 'Black screen (B)')}
-                {overrideBtn('clear', 'Clear', 'C', 'Hide text, keep background (C)')}
-                {overrideBtn('logo', 'Logo', 'L', logo ? 'Show church logo (L)' : 'Add a logo in church settings', !logo)}
-              </div>
-            </div>
-          </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-6">
-            {current ? (
-              current.groups.map((group, g) => (
-                <section key={g} className="mb-7 last:mb-0">
-                  <div className="mb-3 flex items-baseline justify-between border-b border-line pb-1.5">
-                    <h3 className="text-sm font-semibold text-ink">{group.heading}</h3>
-                    <span className="font-mono text-[11px] text-faint tabular-nums">
-                      {group.slides.length} {group.slides.length === 1 ? 'slide' : 'slides'}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] gap-x-3.5 gap-y-4">
-                    {group.slides.map((slide) => {
-                      const position = index++;
-                      const isLive =
-                        mode === 'slide' && live !== null && 'item' in live && live.item === selected && live.slide === position;
-                      const isPreview =
-                        !atEnd &&
-                        shownPreview !== null &&
-                        'item' in shownPreview &&
-                        shownPreview.item === selected &&
-                        shownPreview.slide === position;
-                      const name =
-                        slide.kind === 'lyrics'
-                          ? slide.label
-                          : slide.kind === 'verse'
-                            ? slide.verse.ref
-                            : slide.kind === 'text'
-                              ? slide.title || 'Text'
-                              : 'Slide';
-                      return (
-                        <button
-                          key={position}
-                          type="button"
-                          className="group text-left transition hover:-translate-y-0.5 focus:outline-none"
-                          onClick={() => pick({ item: selected, slide: position })}
-                          onDoubleClick={() => goLive({ item: selected, slide: position })}
-                          aria-label={`Slide ${position + 1}`}
-                        >
-                          <div
-                            className={`relative overflow-hidden rounded-xl bg-black ring-2 transition ${
-                              isLive ? 'ring-live shadow-lg' : isPreview ? 'ring-ready shadow-md' : 'ring-line group-hover:ring-line-strong'
-                            }`}
-                          >
-                            <SlideView slide={slide} theme={theme} logo={logo} animateVideo={false} />
-                            {isLive && (
-                              <span className="absolute top-1.5 right-1.5 rounded-md bg-live px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-white uppercase shadow-xs">
-                                LIVE
-                              </span>
-                            )}
-                            {!isLive && isPreview && (
-                              <span className="absolute top-1.5 right-1.5 rounded-md bg-ready px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-white uppercase shadow-xs">
-                                NEXT
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-1.5 flex items-center gap-1.5 px-0.5 text-xs">
-                            <span className="font-mono text-[11px] font-semibold text-faint tabular-nums">{position + 1}</span>
-                            <span className={`truncate ${isLive ? 'font-semibold text-live' : isPreview ? 'font-medium text-ready' : 'text-muted'}`}>
-                              {name}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                    {group.slides.length === 0 && <p className="text-sm text-muted">No slides in this group.</p>}
-                  </div>
-                </section>
-              ))
-            ) : (
-              <div className="flex h-full items-center justify-center">
-                <p className="text-sm text-muted">Select an item in the running order.</p>
-              </div>
-            )}
-          </div>
-        </main>
-
-        {/* Right: Frosted Inspector Dock */}
-        <aside className="glass-panel flex min-h-0 flex-col border-l border-line">
-          <div className="border-b border-line p-2.5" role="tablist" aria-label="Console tools">
-            <div className="grid grid-cols-4 gap-1 rounded-xl bg-subtle p-1">
-              {(
-                [
-                  ['songs', 'Songs'],
-                  ['bible', 'Bible'],
-                  ['announcements', 'Slides'],
-                  ['theme', 'Settings'],
-                ] as const
-              ).map(([p, label]) => (
-                <button
-                  key={p}
-                  type="button"
-                  role="tab"
-                  aria-selected={panel === p}
-                  className={`rounded-lg py-1.5 text-xs font-semibold transition ${
-                    panel === p ? 'bg-accent text-white shadow-xs' : 'text-muted hover:text-ink'
-                  }`}
-                  onClick={() => setPanel(p)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
             {panel === 'songs' && (
               <SongSearch
                 library={library}
@@ -671,7 +505,320 @@ export function Operator({
             )}
           </div>
         </aside>
+        <main className="flex min-h-0 flex-col gap-3">
+          {/* Monitors with the switcher spine between them */}
+          <div className="mx-auto grid w-full max-w-[calc(160vh+11rem)] shrink-0 grid-cols-[minmax(0,1fr)_8.5rem_minmax(0,1fr)] gap-3">
+            <Monitor label="PREVIEW" tone="preview" info={atEnd ? 'End of service' : describe(shownPreview)}>
+              <SlideView slide={atEnd ? undefined : previewSlide} theme={themeAt(shownPreview)} logo={logo} />
+            </Monitor>
+
+            <div className="flex flex-col gap-2" aria-label="Switcher">
+              <div className="deck rounded-lg border px-2 py-2 text-center" role="timer" aria-label="Clock">
+                <div className="font-mono text-[1.6rem] leading-none font-semibold text-ink tabular-nums">
+                  {clock.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '')}
+                  <span className="ml-0.5 text-xs text-faint">{String(clock.getSeconds()).padStart(2, '0')}</span>
+                </div>
+                <div className={`mt-1.5 font-mono text-[11px] tabular-nums ${elapsed === null ? 'text-faint' : 'text-live'}`} title="Time since the first slide went live">
+                  {elapsed === null ? 'Not started' : `Live ${formatElapsed(elapsed)}`}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                title={previewFirst ? 'Take preview live (Enter)' : 'Next slide (→ or Enter)'}
+                onClick={take}
+                disabled={!previewSlide || atEnd}
+                className="desk-take h-12 text-sm"
+              >
+                {previewFirst ? 'Take' : 'Next'}
+                <kbd className="rounded border border-current/30 px-1 font-mono text-[10px] opacity-70">{previewFirst ? '↵' : '→'}</kbd>
+              </button>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                <button type="button" title="Previous slide (←)" onClick={() => goLive(step(live, -1))} className="desk-key h-8 text-xs font-medium">
+                  ← Prev
+                </button>
+                <button type="button" title="Next slide (→)" onClick={() => goLive(step(live, 1))} className="desk-key h-8 text-xs font-medium">
+                  Next →
+                </button>
+              </div>
+
+              <div role="radiogroup" aria-label="Transition" className="grid grid-cols-2 gap-1.5">
+                {(['cut', 'fade'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    role="radio"
+                    aria-checked={transition === t}
+                    onClick={() => onChangeBehavior({ ...behavior, transition: t })}
+                    className={`desk-key h-8 text-xs font-semibold capitalize ${transition === t ? 'desk-key-select' : ''}`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-auto grid grid-cols-3 gap-1.5">
+                {overrideBtn('black', 'Black', 'B', 'Black screen (B)')}
+                {overrideBtn('clear', 'Clear', 'C', 'Hide text, keep background (C)')}
+                {overrideBtn('logo', 'Logo', 'L', logo ? 'Show church logo (L)' : 'Add a logo in church settings', !logo)}
+              </div>
+            </div>
+
+            <Monitor label="LIVE" tone="live" info={liveInfo}>
+              {mode === 'black' ? (
+                <div className="slide w-full bg-black" />
+              ) : (
+                <SlideView slide={mode === 'logo' ? { kind: 'logo' } : mode === 'clear' ? undefined : liveSlide} theme={liveTheme} logo={logo} />
+              )}
+            </Monitor>
+          </div>
+
+          {/* Running order as input tiles */}
+          <nav className="deck shrink-0 rounded-lg border" aria-label="Running order">
+            <div className="flex items-baseline justify-between px-3 pt-2">
+              <h2 className="text-xs font-semibold text-ink">Running order</h2>
+              <span className="text-[11px] text-faint">Drag a tile to reorder</span>
+            </div>
+            <ol className="flex gap-2 overflow-x-auto p-2.5 pt-2">
+              {items.map((item, i) => {
+                const isSelected = i === selected;
+                const isLiveItem = liveItem === i && mode === 'slide';
+                const isPreviewItem = previewItem === i;
+                const first = flat(item)[0];
+                return (
+                  <li
+                    key={`${item.refId}-${i}`}
+                    draggable
+                    onDragStart={() => setDragging(i)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => drop(i)}
+                    onDragEnd={() => setDragging(null)}
+                    className={`relative w-40 shrink-0 ${dragging === i ? 'opacity-40' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      title="Click to show its slides. Drag to reorder."
+                      onClick={() => setSelected(i)}
+                      className={`tile block w-full cursor-grab overflow-hidden rounded-md text-left ${isSelected ? 'tile-selected' : ''}`}
+                    >
+                      <span
+                        className={`block h-1 ${isLiveItem ? 'bg-live' : isPreviewItem ? 'bg-ready' : 'bg-transparent'}`}
+                        aria-label={isLiveItem ? 'Live' : isPreviewItem ? 'In preview' : undefined}
+                      />
+                      <span className="block bg-black">
+                        {first ? (
+                          <SlideView slide={first} theme={themeForEntry(theme, entryThemes, item.groups[0]?.themeKey)} logo={logo} animateVideo={false} />
+                        ) : (
+                          <span className="slide flex w-full items-center justify-center text-[11px] text-white/50">No slides</span>
+                        )}
+                      </span>
+                      <span className="flex items-center gap-1.5 px-2 py-1.5">
+                        <span className="font-mono text-[11px] font-semibold text-faint tabular-nums">{i + 1}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-xs font-semibold text-ink">{item.kind === 'lineup' ? 'Worship' : item.title}</span>
+                          <span className={`flex items-center gap-1 truncate text-[11px] ${item.kind === 'song' ? 'font-semibold text-accent-ink' : 'text-muted'}`}>
+                            <OrderKindIcon kind={item.kind} className="size-3 shrink-0" />
+                            <span className="truncate">{item.kind === 'song' ? 'Requested' : KIND_LABEL[item.kind]}</span>
+                          </span>
+                        </span>
+                      </span>
+                    </button>
+                    {item.kind === 'song' && (
+                      <button
+                        type="button"
+                        aria-label="Remove from order"
+                        title="Remove from order"
+                        onClick={() => removeSong(i)}
+                        className="absolute top-2 right-1 flex size-5 items-center justify-center rounded bg-black/60 text-white/80 transition hover:bg-live hover:text-white"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="size-3" aria-hidden="true">
+                          <path d="M18 6 6 18M6 6l12 12" />
+                        </svg>
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+              {items.length === 0 && <li className="px-3 py-6 text-xs text-muted">Nothing is planned for this service yet.</li>}
+            </ol>
+          </nav>
+
+          {/* Slides of the selected item */}
+          <section className="deck min-h-0 flex-1 overflow-y-auto rounded-lg border px-3 pt-2.5 pb-5" aria-label="Slides">
+            {current ? (
+              current.groups.map((group, g) => {
+                const groupTheme = themeForEntry(theme, entryThemes, group.themeKey);
+                const own = group.themeKey ? entryThemes[group.themeKey] : undefined;
+                const pickerOpen = group.themeKey !== undefined && bgPicker === group.themeKey;
+                return (
+                <section key={g} className="mb-5 last:mb-0">
+                  <div className="mb-2 flex items-center gap-2">
+                    <h3 className="text-xs font-semibold text-ink">{group.heading}</h3>
+                    <span className="text-[11px] text-faint tabular-nums">
+                      {group.slides.length} {group.slides.length === 1 ? 'slide' : 'slides'}
+                    </span>
+                    {group.themeKey && (
+                      <button
+                        type="button"
+                        aria-expanded={pickerOpen}
+                        onClick={() => setBgPicker(pickerOpen ? null : group.themeKey!)}
+                        title={`Choose a background for ${group.heading}`}
+                        className={`desk-key ml-auto inline-flex h-7 items-center gap-2 pr-2.5 pl-1 text-[11px] font-medium ${pickerOpen ? 'desk-key-select' : ''}`}
+                      >
+                        <span className="block w-8 overflow-hidden rounded-sm">
+                          <SlideView theme={groupTheme} animateVideo={false} />
+                        </span>
+                        {own ? 'Own background' : 'Service background'}
+                      </button>
+                    )}
+                  </div>
+                  {pickerOpen && group.themeKey && (
+                    <BackgroundPicker
+                      theme={theme}
+                      own={own}
+                      media={store.mediaLibrary ?? []}
+                      onPick={(patch) => setEntryTheme(group.themeKey!, patch)}
+                      onImport={onOpenStudio}
+                    />
+                  )}
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2.5">
+                    {group.slides.map((slide) => {
+                      const position = index++;
+                      const isLive =
+                        mode === 'slide' && live !== null && 'item' in live && live.item === selected && live.slide === position;
+                      const isPreview =
+                        !atEnd &&
+                        shownPreview !== null &&
+                        'item' in shownPreview &&
+                        shownPreview.item === selected &&
+                        shownPreview.slide === position;
+                      const name =
+                        slide.kind === 'lyrics'
+                          ? slide.label
+                          : slide.kind === 'verse'
+                            ? slide.verse.ref
+                            : slide.kind === 'text'
+                              ? slide.title || 'Text'
+                              : 'Slide';
+                      return (
+                        <button
+                          key={position}
+                          type="button"
+                          className={`tile group overflow-hidden rounded-md text-left ${isLive ? 'tile-live' : isPreview ? 'tile-preview' : ''}`}
+                          onClick={() => pick({ item: selected, slide: position })}
+                          onDoubleClick={() => goLive({ item: selected, slide: position })}
+                          aria-label={`Slide ${position + 1}`}
+                        >
+                          <span className={`block h-1 ${isLive ? 'bg-live' : isPreview ? 'bg-ready' : 'bg-transparent'}`} />
+                          <span className="block bg-black">
+                            <SlideView slide={slide} theme={groupTheme} logo={logo} animateVideo={false} />
+                          </span>
+                          <span className="flex items-center gap-1.5 px-2 py-1 text-xs">
+                            <span className="font-mono text-[11px] font-semibold text-faint tabular-nums">{position + 1}</span>
+                            <span className={`min-w-0 flex-1 truncate ${isLive ? 'font-semibold text-live' : isPreview ? 'font-medium text-ready' : 'text-muted'}`}>
+                              {name}
+                            </span>
+                            {isLive && <span className="text-[10px] font-bold text-live">Live</span>}
+                            {!isLive && isPreview && <span className="text-[10px] font-bold text-ready">Next</span>}
+                          </span>
+                        </button>
+                      );
+                    })}
+                    {group.slides.length === 0 && <p className="text-sm text-muted">No slides in this group.</p>}
+                  </div>
+                </section>
+                );
+              })
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <p className="text-sm text-muted">Pick a tile in the running order to see its slides.</p>
+              </div>
+            )}
+          </section>
+        </main>
       </div>
+
+      <footer className="deck flex items-center gap-4 border-t px-3 py-1.5 text-[11px] text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <span className={`size-1.5 rounded-full ${online ? 'bg-ready' : 'bg-warn'}`} />
+          {online ? 'Online' : 'Offline. Running from this laptop'}
+        </span>
+        <span>Synced {syncedLabel}</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className={`size-1.5 rounded-full ${outputOpen ? 'bg-live' : 'bg-faint'}`} />
+          {outputOpen ? 'Projector output on' : 'Projector output off'}
+        </span>
+        <span className="ml-auto hidden items-center gap-3 lg:inline-flex">
+          <span><kbd className="kbd">← →</kbd> Move</span>
+          <span><kbd className="kbd">Enter</kbd> {previewFirst ? 'Take' : 'Next'}</span>
+          <span><kbd className="kbd">B</kbd> Black</span>
+          <span><kbd className="kbd">C</kbd> Clear</span>
+          <span><kbd className="kbd">L</kbd> Logo</span>
+        </span>
+      </footer>
+    </div>
+  );
+}
+
+/** Backgrounds for one entry: the service look, a preset, or an imported image or video. */
+function BackgroundPicker({
+  theme,
+  own,
+  media,
+  onPick,
+  onImport,
+}: {
+  theme: SlideTheme;
+  own: Partial<SlideTheme> | undefined;
+  media: { id: string; name: string; kind: 'image' | 'video'; url: string }[];
+  onPick: (patch: Partial<SlideTheme> | null) => void;
+  onImport: () => void;
+}) {
+  const choices: { id: string; name: string; patch: Partial<SlideTheme> | null }[] = [
+    { id: 'service', name: 'Same as service', patch: null },
+    ...SLIDE_PRESETS.map((p) => ({ id: `preset:${p.id}`, name: p.name, patch: p.patch })),
+    ...media.map((m) => ({
+      id: `media:${m.id}`,
+      name: m.name,
+      patch: { presetId: undefined, backgroundType: m.kind, background: m.url } satisfies Partial<SlideTheme>,
+    })),
+  ];
+  const isChosen = (patch: Partial<SlideTheme> | null) =>
+    patch === null ? !own : own?.background === patch.background && own?.backgroundType === patch.backgroundType;
+
+  return (
+    <div className="mb-3 rounded-md border border-line p-2.5" role="radiogroup" aria-label="Background">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
+        {choices.map((choice) => {
+          const chosen = isChosen(choice.patch);
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              role="radio"
+              aria-checked={chosen}
+              onClick={() => onPick(choice.patch)}
+              className={`tile overflow-hidden rounded-md text-left ${chosen ? 'tile-selected' : ''}`}
+            >
+              <span className="block bg-black">
+                <SlideView
+                  slide={{ kind: 'lyrics', label: '', lines: ['Aa'] }}
+                  theme={choice.patch ? { ...theme, ...choice.patch } : theme}
+                  animateVideo={false}
+                />
+              </span>
+              <span className="block truncate px-1.5 py-1 text-[11px] text-muted">{choice.name}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[11px] text-faint">
+        Saved on this laptop for every service.{' '}
+        <button type="button" onClick={onImport} className="font-medium text-ink underline-offset-2 hover:underline">
+          Import an image or video
+        </button>
+      </p>
     </div>
   );
 }

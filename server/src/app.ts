@@ -7,6 +7,7 @@ import { loadMembership, requireAuth } from './middleware/auth';
 import { authRouter } from './routes/auth';
 import { churchRouter } from './routes/churches';
 import { invitesRouter } from './routes/invites';
+import { postsRouter } from './routes/posts';
 import { servicesRouter } from './routes/services';
 import { sermonRouter } from './routes/sermons';
 import { bibleRouter } from './routes/bible';
@@ -45,6 +46,7 @@ export function createApp(config: Config): Express {
   app.use(`${church}/songs`, songsRouter());
   app.use(`${church}/services/:serviceId/sermon`, sermonRouter(config));
   app.use(`${church}/services`, servicesRouter());
+  app.use(`${church}/posts`, postsRouter());
   app.use(church, churchRouter(config));
 
   app.use(notFoundHandler);

@@ -47,6 +47,8 @@ export interface StoreState {
   theme: Partial<SlideTheme>;
   /** Unified console workflow & transition settings across all services. */
   consoleSettings?: Partial<ConsoleBehaviorSettings>;
+  /** Backgrounds chosen for single entries, keyed `song:<id>`, `sermon` or `announcements`. */
+  entryThemes?: Record<string, Partial<SlideTheme>>;
   /** Imported background images and motion videos cached locally on disk. */
   mediaLibrary?: MediaItem[];
   uiTheme?: 'light' | 'dark';

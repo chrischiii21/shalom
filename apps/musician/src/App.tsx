@@ -1,13 +1,15 @@
 import { Navigate, Route, Routes } from 'react-router';
-import { ChurchSpinner, JoinPage, LoginPage, RegisterPage, useAuth } from '@shalom/web';
+import { ChurchSpinner, JoinPage, LoginPage, RegisterPage, SermonEditor, useAuth } from '@shalom/web';
 import { Layout } from './components/Layout';
 import { AdminPage } from './pages/Admin';
+import { HomePage } from './pages/Home';
 import { LineupEditor } from './pages/LineupEditor';
 import { ServicePage } from './pages/ServicePage';
 import { ServicesPage } from './pages/Services';
 import { SongEditor } from './pages/SongEditor';
 import { SongPage } from './pages/SongPage';
 import { SongsPage } from './pages/Songs';
+import { TeamPage } from './pages/Team';
 
 export function App() {
   const { user, loading, current, can } = useAuth();
@@ -24,9 +26,12 @@ export function App() {
         </>
       ) : (
         <Route element={<Layout />}>
-          <Route index element={<ServicesPage />} />
+          <Route index element={<HomePage />} />
+          <Route path="services" element={<ServicesPage />} />
           <Route path="services/:serviceId" element={<ServicePage />} />
           {can('leader') && <Route path="services/:serviceId/edit" element={<LineupEditor />} />}
+          {can('pastor') && <Route path="services/:serviceId/sermon" element={<SermonEditor />} />}
+          <Route path="team" element={<TeamPage />} />
           <Route path="songs" element={<SongsPage />} />
           {can('leader') && <Route path="songs/new" element={<SongEditor />} />}
           <Route path="songs/:songId" element={<SongPage />} />

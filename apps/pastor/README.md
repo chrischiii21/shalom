@@ -1,6 +1,8 @@
 # @shalom/pastor
 
-React web app for pastors (:5174 in development; Vite proxies `/api` and `/uploads` to the API).
+The pastor portal has moved into the main web app (`apps/musician`), at `/services/:id/sermon`. This app only forwards old bookmarks and links there: `/services/:id` goes to that service's sermon page, `/join/:code` and `/register` keep their path, anything else goes home. It reads `VITE_MUSICIAN_URL` (default: port 5173 on the same host).
+
+Keep it deployed until old links are no longer in use, then retire it. What follows describes the sermon features, which now live in the main app.
 
 - Pick an upcoming service and fill in the sermon: title and speaker.
 - **Enter verses:** references like `Juan 3:16` or `Roma 8:28-30`, one or two translations each (Bisaya Ang Biblia 1917, English KJV, Tagalog Ang Dating Biblia 1905), with a live slide preview. Optional main-point slides.

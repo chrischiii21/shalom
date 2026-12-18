@@ -6,8 +6,8 @@ Three apps share one backend:
 
 | App | Who uses it | Tech | Status |
 | --- | --- | --- | --- |
-| `apps/musician` | Worship team, on phones | React PWA | Phase 2 |
-| `apps/pastor` | Pastors | React web app | Phase 4 |
+| `apps/musician` | Everyone on the team (worship team, pastors, admins), on phones | React PWA | Phase 2 |
+| `apps/pastor` | Old pastor portal links: forwards them to `apps/musician` | React | Merged |
 | `apps/console` | Projector operator, on the church laptop | Electron (Windows) | Phase 3 |
 | `server` | All three apps | Node, Express, MongoDB | **Phase 1: done** |
 | `packages/shared` | All of the above | TypeScript | **Phase 1: done** |

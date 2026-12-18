@@ -135,14 +135,8 @@ export function ServicesPage() {
   const [error, setError] = useState<string | null>(null);
   const cached = cachedLineup();
   const isLeader = can('leader');
-  const isPastorOnly = can('pastor') && !can('admin') && !isLeader && !can('musician');
   const isOperatorOnly = can('operator') && !can('admin') && !isLeader && !can('musician') && !can('pastor');
   const canCreateService = isLeader || can('pastor');
-  const pastorUrl =
-    import.meta.env.VITE_PASTOR_URL ||
-    (typeof window !== 'undefined' && window.location.port === '5173'
-      ? `${window.location.protocol}//${window.location.hostname}:5174`
-      : '');
 
   const create = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -225,22 +219,20 @@ export function ServicesPage() {
             <ArrowIcon dir="chevron-right" className="size-4 text-faint transition group-hover:translate-x-0.5 group-hover:text-ink" />
           </Link>
         ))}
-        {can('pastor') && pastorUrl && (
-          <a
-            href={next ? `${pastorUrl}/services/${next.id}` : pastorUrl}
-            target="_blank"
-            rel="noreferrer"
+        {can('pastor') && next && (
+          <Link
+            to={`/services/${next.id}/sermon`}
             className="group flex items-center gap-3.5 rounded-2xl bg-subtle px-3.5 py-3 transition hover:-translate-y-0.5 hover:bg-accent-soft"
           >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white shadow-xs transition group-hover:scale-105">
               <Icon name="list" className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-ink">Slide deck editor</span>
-              <span className="block truncate text-xs text-muted">Build sermon slides in Pastor Portal</span>
+              <span className="block text-sm font-semibold text-ink">Sermon</span>
+              <span className="block truncate text-xs text-muted">Slides or verses for this Sunday</span>
             </span>
             <ArrowIcon dir="chevron-right" className="size-4 text-faint transition group-hover:translate-x-0.5 group-hover:text-ink" />
-          </a>
+          </Link>
         )}
       </div>
     </section>
@@ -279,21 +271,6 @@ export function ServicesPage() {
         </section>
       )}
 
-      {!showPast && isPastorOnly && pastorUrl && (
-        <section className="card flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <span className="chip border border-accent/25 bg-accent-soft text-accent-ink">Pastor Portal</span>
-            <h2 className="text-lg font-bold tracking-tight text-ink">Build your Sunday sermon deck in Pastor Studio</h2>
-            <p className="max-w-xl text-sm text-muted">
-              Your dedicated PowerPoint-style slide editor, scripture builder, and projector sync status live in the Pastor Portal.
-            </p>
-          </div>
-          <a href={next ? `${pastorUrl}/services/${next.id}` : pastorUrl} className="btn group">
-            <span>Open Pastor Portal</span>
-            <ArrowIcon dir="right" className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </a>
-        </section>
-      )}
 
       {list.error && (
         <div className="space-y-2">
